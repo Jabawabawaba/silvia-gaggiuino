@@ -154,7 +154,7 @@ td code{font:500 13.5px var(--f-mono)}
       <h3>Tools</h3>
       <ul>
         <li>Thin blade (a utility knife) and a precision screwdriver bit</li>
-        <li>Needle-nose pliers, soldering iron, helping hands</li>
+        <li>Needle-nose pliers, soldering iron, helping hands (no soldering iron for the <a href="#nosolder">no-solder way</a>)</li>
         <li>Multimeter</li>
         <li>5 V phone charger and an old USB cable, cut open</li>
         <li>Eye protection: springs fly when the switch opens</li>
@@ -301,6 +301,14 @@ td code{font:500 13.5px var(--f-mono)}
       </div>
       <figcaption>The insert from above. Pressing the studs out frees the lamp's legs and leaves two open holes, which is where the LED wires will go.</figcaption>
     </figure>
+  </section>
+
+  <section class="callout amber" id="nosolder" aria-labelledby="ns-h">
+    <span><b id="ns-h">Another way: no soldering</b></span>
+    <span>The two studs are surface-mount resistors, 47k each. Instead of pressing them out for good and soldering a resistor to the LED (steps 4 and 5), you can swap the studs for MELF resistors of your own value and fit the LED where the lamp was, its legs held as the lamp's were. This comes from a Discord post in the Silvia install specifics thread (December 2025), passed on by Boaz. This site hasn't tried it, and the post doesn't say exactly how the LED's legs seat, so check each switch with the bench test in step 7.</span>
+    <span><b>Resistance:</b> the two studs are in series, so the LED sees their sum. Keep that sum in the 1k to 3k range this page uses (one 1k and one 0 Ω, or two 1k). A 0 Ω part, or a short piece of 12 AWG solid copper wire (about 2 mm thick), can stand in for one stud, never both: with no resistance the LED takes too much current from the 5 V line and burns out.</span>
+    <span><b>Size:</b> the post calls the studs 0407 but links a 0207 MELF, about 2.2 mm across and 5.8 mm long (<a href="https://www.digikey.com/en/products/detail/vishay/MMB02070Z0000ZB200/2177496" target="_blank" rel="noopener">Vishay MMB0207, 0 Ω, at DigiKey</a>). Measure one of your studs before you order.</span>
+    <span><b>Low voltage only.</b> Like the rest of this page, this is for the three switches on 5 V, never the power switch.</span>
   </section>
 
   <!-- 4 -->
@@ -568,7 +576,7 @@ td code{font:500 13.5px var(--f-mono)}
   </section>
 
   <div class="foot">
-    <span>Adapted from mjr's "[Guide] How to convert switches to LV + LED" on the Gaggiuino Discord (March 2023), with PBS's tip on removing the studs (2024) and Mathieu's 3k resistor and LED match (2025). Drawings are simplified and not to scale.</span>
+    <span>Adapted from mjr's "[Guide] How to convert switches to LV + LED" on the Gaggiuino Discord (March 2023), with PBS's tip on removing the studs (2024) and Mathieu's 3k resistor and LED match (2025). The no-solder way is from a post in the Discord's Silvia install specifics thread (December 2025), passed on by Boaz (2026). Drawings are simplified and not to scale.</span>
     <span>Parts and links are in the <a href="https://claude.ai/artifact/AeEeTNkB5mBChPXBAGSjVG" target="_blank" rel="noopener">Silvia Parts Tracker</a> under LED switch mod.</span>
   </div>
 </div>

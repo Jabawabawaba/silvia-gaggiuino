@@ -489,6 +489,7 @@
         "Thermocouple into J4: folded ends, and + and − the way they passed the warm-hand test on the bench.",
         "Pressure sensor into J6, the SSR control into J9 (R1 to the SSR's +, GND to its −), and the screen cable into J1 if it isn't in already.",
         "Plug in the J7 and J5 plugs you made in the last step, and the ToF into J2 if you have one.",
+        "ToF board: the official ToFnLED page highly recommends a conformal coating, and a thin coat of clear nail polish works (a Discord tip). If you coat it, keep it off the sensor and the Qwiic socket, and let it dry fully before plugging it in: the [ToF guide](gtof) has the details.",
         "Leave a little slack on each lead, so the PCB can come out without pulling anything."
       ],
       ok:"Everything plugged in, as check a3 expects."
