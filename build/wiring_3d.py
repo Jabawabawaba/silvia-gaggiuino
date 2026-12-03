@@ -109,7 +109,7 @@ class Model:
         self.shell, self.areas, self.jsock, self.top = {}, {}, {}, None
 
     # the Silvia's own parts: shown faintly, for bearings, on a drawing that doesn't draw them
-    CTX = ("inlet", "pump", "boiler", "sol", "hw", "brew", "steam", "pwr", "lamp", "sf", "elem")
+    CTX = ("inlet", "pump", "boiler", "sol", "hw", "brew", "steam", "pwr", "lamp")
 
     def part(self, pid, name, prims, of=None, q=None, lp=None, short=None):
         d = {"n": name, "prims": prims}
