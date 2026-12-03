@@ -174,6 +174,7 @@
       ssr:['On the left wall inside the machine, clear of the pump. It switches the element; the PCB drives it from J9.'],
       sw:['Brew, steam and hot water become low-voltage inputs to the PCB; the power switch stays on mains. The same on every Silvia.',['The E needs a latching rocker first.','model:E;!shelly'],['With the Shelly, the power switch only signals it.','shelly'],['The E keeps its push button for that.','model:E;shelly']],
       scr:['On top of or in front of the machine, on the mount you print or order; its cable runs inside to J1.'],
+      pf:['On the pump, between one pump terminal and the neutral, where your Silvia has one.'],
       tof:['Above the water tank, under the lid, on its cable from J2 on the back of the PCB.'],
       fw:['Over Wi-Fi from a phone or computer, with the machine closed up; by wire only as a fallback.'],
       scl:['Under the drip tray, on a load cell mount made for the Silvia, with the boards and the cable to J8 inside.'],
@@ -184,7 +185,7 @@
   var guides={};
   function init(){
     where();
-    ['tc','ps','wire','ssr','sw','scr','tof','fw','scl','shl'].forEach(function(k){guides[k]=new Guide(k,G[k])});
+    ['tc','ps','wire','pf','ssr','sw','scr','tof','fw','scl','shl'].forEach(function(k){guides[k]=new Guide(k,G[k])});
     window.addEventListener('silvia-machine',function(){where();for(var k in guides)if(guides[k].root)guides[k].setup(false)});
     window.addEventListener('hashchange',fromHash);fromHash();
   }

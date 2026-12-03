@@ -283,7 +283,7 @@
         "At the inlet, note which pin is line, which is neutral and which is earth: on some machines line and neutral are swapped.",
         "As each wire comes off, tick it against your photos.",
         "The stock harness comes out: the new harness replaces it. The inlet leads (AC1, AC2 and the earth lead G1) can be reused if they're sound, so set those aside; keep the rest in a bag, labels on, in case you ever go back to stock.",
-        "Leave the parts in place: the switches, the lamp, the pump and its thermal fuse, the 3-way valve, the 165 °C safety thermostat and the element all stay. The brew thermostat comes out a few steps on."
+        "Leave the parts in place: the switches, the lamp, the pump and its thermal fuse, the 3-way valve, the 165 °C safety thermostat and the element all stay (the [pump thermal fuse guide](gpf) shows what connects to it). The brew thermostat comes out a few steps on."
       ],
       ok:"Every stock wire labeled and out, and the parts still in place."
     },

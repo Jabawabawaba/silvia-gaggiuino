@@ -76,6 +76,22 @@
        a:cat(only('wv',7,7),[['okm',{o:1},1400,400]]),loop:['tug','jig'],chk:[['g3','Every crimp survives a firm tug']]}
     ]}};
 
+  /* the pump's thermal fuse: it stays. No Silvia-specific official guide covers it, so the steps follow this site's harness data */
+  G.pf={svg:'pg-pf',
+    base:{ring:{o:0},stay:{o:0},cb:{o:0,x:26},cbT:{o:0},tie:{o:0},ok:{o:0},opn:{o:0}},
+    steps:{all:[
+      {t:'Cord out, then find it',d:'Pull the cord out at both ends. The pump\'s thermal fuse is a small protector on the pump, wired between one pump terminal and the neutral. realNiche\'s diagram shows a 110 °C one. Not every Silvia has it, and where it sits and how it\'s held vary, so go by your own machine.',
+       a:[['ring',{o:1},0,400]]},
+      {t:'Leave it where it is',d:'Nothing in the install replaces it: the harness connects to it. The official Gaggiuino wiring basics page says the same of the Gaggia\'s pump fuse (most installs leave it as it is and just connect cables to it); there is no official Silvia guide, so applying that here is this site\'s reading. Don\'t pull it off the pump.',
+       a:[['ring',{o:0},0,300],['stay',{o:1},200,400]],links:[['Official wiring basics: thermal fuse','https://gaggiuino.github.io/#/learning/wiring-basics?id=thermal-fuse']]},
+      {t:'The neutral lands on its terminal',d:'AC10, from the heating lamp\'s N spade, and AC11, on to the solenoid\'s N spade, share one spade sized for two 18 AWG wires (blue, never red) on the fuse\'s free terminal. That keeps the fuse between the pump and the neutral. AC14, from J12, goes on the pump\'s other terminal. If your pump has no fuse, the doubled spade goes on the pump\'s neutral terminal instead.',
+       a:[['stay',{o:0},0,300],['cb',{o:1},200,300],['cb',{x:0},300,800],['cbT',{o:1},1100,300]],links:[['Making the wires','#wire']],map:[['On the wiring map','runs:AC10,AC11,AC14',null,'The pump\'s three runs']]},
+      {t:'Tug, tie and check',d:'Give the doubled spade and AC14 a firm tug. Tie the wires so nothing rubs on the pump, which vibrates whenever it runs. Then read across the fuse with the meter before the machine sees mains: a sound one reads near zero ohms.',
+       a:[['cbT',{o:0},0,300],['tie',{o:1},0,400],['ok',{o:1},500,400]],chk:[['c4','Pump thermal fuse, across it'],['e7','PCB J12 to J10, through the pump']]},
+      {t:'If it reads open',d:'The pump won\'t run until the fuse is replaced, and it is never bridged or left out. No Silvia source this site has covers replacing it, so this is this site\'s advice: fit one of the same kind and rating as yours (normally closed; realNiche\'s diagram shows 110 °C), held against the pump\'s coil the same way the old one was, and ask in the Silvia install thread before buying. For reference, the official component list for Gaggias names a KSD9700 thermal switch, 120 °C, normally closed, retained with hot glue.',
+       a:[['ok',{o:0},0,300],['opn',{o:1},200,400]],links:[['Official component list (Gaggia)','https://gaggiuino.github.io/#/guides-stm32/3pln-custom-wiring'],['Parts tracker','parts-tracker.html#pfuse']]}
+    ]}};
+
   G.ssr={svg:'pg-ssr',
     base:{sv1:{o:1},sv2:{o:0},sv3:{o:0},ssr1:{x:120,o:0},clr:{o:0},scw:{x:-80},wsh:{x:50,o:0},nut:{x:60,o:0},cov:{o:1,y:0},lw1:{y:70,o:0},lw2:{y:70,o:0},cwp:{y:-60,o:0},cwm:{y:-60,o:0}},
     steps:{all:[

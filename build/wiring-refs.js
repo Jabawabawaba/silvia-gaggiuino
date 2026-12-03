@@ -24,7 +24,7 @@
     })();
     var CKT=%%CHECK_INDEX%%;
     var LINK={runbook:'%%LINK_RUNBOOK%%',checks:'%%LINK_CHECKS%%',trouble:'%%LINK_TROUBLE%%',led:'%%LINK_LED%%',guides:'%%LINK_GUIDES%%'};
-    var GNAME={tc:'Thermocouple',ps:'Pressure sensor',wire:'Making the wires',ssr:'SSR',sw:'Switches',scr:'Screen housing',tof:'ToFnLED',fw:'Firmware updates',scl:'Hardware scales',shl:'Shelly smart relay'};
+    var GNAME={tc:'Thermocouple',ps:'Pressure sensor',wire:'Making the wires',pf:'Pump thermal fuse',ssr:'SSR',sw:'Switches',scr:'Screen housing',tof:'ToFnLED',fw:'Firmware updates',scl:'Hardware scales',shl:'Shelly smart relay'};
     /* cables that come with their parts: nothing to make */
     var MADE=['LV9','LV10','LV11','OP1','OP2'];
     /* the LED switch mod's own wiring step: the switch signal and ground runs, and the LED runs */
