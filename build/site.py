@@ -175,8 +175,8 @@ def nav(current):
              '<div class="mrow"><span class="mk">Mains</span><div class="mseg" role="group" aria-label="Mains voltage">'
              '<button type="button" data-mvolt="120" aria-pressed="false">120 V</button><button type="button" data-mvolt="230" aria-pressed="false">230 V</button></div></div>'
              '<div class="mrow"><span class="mk">Extras</span><div class="mseg" role="group" aria-label="Add-ons">'
-             '<button type="button" data-mshelly aria-pressed="false">Shelly smart relay</button></div>'
-             '<span class="mh">Optional and unofficial: switch the machine on and off from your phone. Adds its wires, checks and steps to the pages.</span></div>'
+             '<button type="button" data-mshelly aria-pressed="false">Shelly smart relay</button><button type="button" data-mtof aria-pressed="false">ToFnLED</button></div>'
+             '<span class="mh">Shelly smart relay: optional and unofficial, switch the machine on and off from your phone; adds its wires, checks and steps. ToFnLED: the official optional tank level sensor and light; adds its cable to the wiring page and its steps to the runbook.</span></div>'
              '<p id="m-summary"></p>'
              '<div class="mact"><a href="which-silvia.html">Not sure which you have? Identify your Silvia</a><button type="button" id="m-clear">Clear</button><button type="button" id="m-done">Done</button></div>'
              '</div></div>')

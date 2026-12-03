@@ -149,6 +149,8 @@
   <section class="block" id="tof" aria-labelledby="h-tof">
     <div class="sec-h"><h2 id="h-tof">ToFnLED</h2><span class="sum">optional · tank level</span></div>
     <p class="pg-where" id="pg-tof-where"></p>
+    <p class="pg-note" data-when="!tof">Fitting one? <button type="button" class="chip" data-setmachine="tof:yes">Add the ToFnLED to Your Silvia</button> to put its cable on your wiring page and its steps in your runbook.</p>
+    <p class="pg-note" data-when="tof">The ToFnLED is ticked in Your Silvia, so its cable is on your wiring page and its steps are in your runbook.</p>
     <div class="pg-meta">
       <div><span class="k">You need</span><ul><li>The ToFnLED board (or a standalone ToF board that runs on 3.3 V)</li><li>A Qwiic cable (JST-SH, 4-pin), 250 mm or more</li><li>A housing, its magnets and something steel for them to hold to (or 80 °C double-sided tape)</li></ul></div>
       <div><span class="k">What it does</span><p>A time-of-flight sensor measures the distance down to the water, so the screen shows the tank level. It talks to the PCB over I2C on J2.</p></div>

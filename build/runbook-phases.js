@@ -85,7 +85,7 @@
     {id:'p6',n:'Phase 6',name:'Calibrate',goal:'Tune Gaggiuino to this pump and boiler.',steps:[
       {id:'p6a',t:'Run [UT] PZ Cal',d:'Calibrates Pump Zero, the water moved per pump pulse at 0 bar. Follow the profile\'s own instructions.',src:'Official'},
       {id:'p6b',t:'Calibrate hardware scales, if fitted',d:'In the web UI, with a 200 to 400 g object.',link:['Part guide: hardware scales','gscl'],src:'Official'},
-      {id:'p6c',t:'Set the ToF ranges, if fitted',d:'For the Silvia\'s deeper tank, about 200 mm, then check at known fill levels.',link:['Part guide: ToFnLED','gtof'],src:'Discord'},
+      {id:'p6c',t:'Set the ToF ranges, if fitted',d:'For the Silvia\'s deeper tank, about 200 mm, then check at known fill levels.',link:['Part guide: ToFnLED','gtof'],src:'Discord',w:'tof'},
       {id:'p6d',t:'Temperature offset, only against a real measurement',d:'Change it only if you can measure at the group head, for example with a Scace-type device.',src:'Official'},
       {id:'p6e',t:'Check Steam Temperature (max steam) is 150 °C',d:'It went in with the starting settings in Phase 5. The steam thermostat is off the heater line now, even if it\'s still on the boiler, so this setting and the 165 °C safety thermostat are the only limits.',src:'Discord'},
       {id:'p6f',t:'Set the time zone',d:'Shot history shows the right date and time once Gaggiuino is on a network with internet access and the time zone offset is set.',src:'Official'},

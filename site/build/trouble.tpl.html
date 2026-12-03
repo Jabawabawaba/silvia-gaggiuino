@@ -1,0 +1,146 @@
+<title>Silvia Troubleshooting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+%%BASECSS%%
+/* "Troubleshooting" is one long word: shrink it on phones so it never runs off the screen */
+@media (max-width:480px){h1{font-size:clamp(28px,8.2vw,38px)}}
+/* Layout: plate header and the unplug rule, a search box with category chips, then symptom cards. Each card: the symptom, an "unplug first" flag where it matters, likely causes in order, and what to check, with links to check IDs and run IDs. */
+.find{display:grid;gap:12px;margin-bottom:8px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;min-height:52px}
+.search svg{flex:none;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;outline:none;padding:12px 0}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.count{font:500 13px var(--f-mono);color:var(--muted)}
+.linkbtn{appearance:none;border:0;background:none;padding:4px 0;font:500 14px var(--f-body);color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cat-h{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:26px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+details.tb{border-bottom:1px solid var(--line);padding:0;scroll-margin-top:12px}
+details.tb.hit>summary{background:var(--accent-soft)}
+details.tb>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 4px 14px 14px;border-left:3px solid var(--line)}
+details.tb>summary::-webkit-details-marker{display:none}
+details.tb.danger>summary{border-left-color:var(--bad)}
+details.tb[open]>summary{background:var(--surface)}
+.sym{font-weight:600;font-size:17px;line-height:1.35}
+.first{grid-column:1;color:var(--muted);font-size:15px}
+.flag{grid-column:2;grid-row:1 / 3;align-self:center;display:flex;gap:6px;align-items:center}
+.unplug{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:4px;background:var(--bad-soft);color:var(--bad);white-space:nowrap}
+.chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 6px}
+details[open] .chev{transform:rotate(225deg)}
+.tb-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;padding:6px 14px 18px 17px;border-left:3px solid var(--line);background:var(--surface)}
+details.tb.danger .tb-body{border-left-color:var(--bad)}
+@media (max-width:720px){.tb-body{grid-template-columns:minmax(0,1fr)}}
+.tb-map{margin:8px 0 0;font-size:14.5px}
+.tb-body h3{font:600 11.5px var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.tb-body ol,.tb-body ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15.5px}
+.tb-figs{grid-column:1 / -1;min-width:0}
+.tb-body .src{grid-column:1 / -1;font:500 12px var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.ref{font:600 13px var(--f-mono);white-space:nowrap}
+.empty{padding:26px 0;color:var(--muted)}
+@media print{
+  .find,.tools .linkbtn{display:none!important}
+  details.tb>summary{border-left:1pt solid #000;padding:2mm 2mm 1mm 3mm}
+  .tb-body{display:grid!important;border-left:1pt solid #000;padding:1mm 3mm 3mm}
+  details.tb{break-inside:avoid}
+  .chev{display:none}
+}
+%%INCLUDE:runbook-figs.css%%
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="plate"><span class="rivet" aria-hidden="true"></span><span><b>Troubleshooting</b></span><span>Rancilio Silvia</span><span>Gaggiuino Gen 3 · PCB v4</span><span class="rivet" aria-hidden="true"></span></div>
+    <h1>Silvia Troubleshooting</h1>
+    <p class="lede">Symptom first. Each one lists its likely causes in order and the checks that tell them apart. Check IDs like d4 are on the <a href="power-on-checks.html">power-on checks</a>; run IDs like AC5 open on the <a href="wiring.html">wiring reference</a>.</p>
+    <div class="warn" role="note"><strong>Unplug before you look inside</strong><p>Every check here is done with the cord out of the wall and the machine, unless it says otherwise. A red "Unplug now" flag means stop using the machine until it's fixed. Never bridge the safety thermostat or a thermal fuse to get it running.</p></div>
+  </header>
+
+  <div class="find">
+    <label class="search" for="q"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="vh">Search symptoms</span><input id="q" type="search" placeholder="Describe it: no pressure, trips breaker, temperature…" autocomplete="off"></label>
+    <div class="chips" id="cats" role="group" aria-label="Category"></div>
+  </div>
+  <div class="tools"><span class="count" id="count"></span><span><button type="button" class="linkbtn" id="openall">Expand all</button> · <button type="button" class="linkbtn" data-print hidden>Print</button></span></div>
+  <div id="list"></div>
+
+  <section class="block" aria-labelledby="h-more">
+    <div class="sec-h"><h2 id="h-more">Still stuck</h2></div>
+    <p class="fine" style="font-size:15.5px;color:var(--ink)">Open a help thread on the Gaggiuino Discord titled with your name, "Rancilio Silvia" and your board, for example [yourname][Rancilio Silvia][PCBv4]. Include your Silvia version, E or M, voltage, firmware build numbers from Settings, About, and which power-on checks pass. Photos of the boiler top, the SSR and the switch backs answer most questions before they're asked.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var CATS=[['power','Power and trips'],['screen','Screen and Wi-Fi'],['heat','Temperature and heating'],['pressure','Pressure, pump and water'],['switch','Switches and lights'],['fw','Firmware'],['extras','Scales and tank']];
+%%INCLUDE:trouble-data.js%%
+  /* a stable id per symptom for links from other pages: t- and the symptom's words (wiring-refs.js makes the same) */
+  function tslug(i){var s='t-'+T[i].s.toLowerCase().replace(/\{[a-z]+\}/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60),n=0;for(var j=0;j<i;j++)if(T[j].s===T[i].s)n++;return n?s+'-'+(n+1):s}
+  var CHECKREF=/^[a-h][0-9]{1,2}$/;
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function M(){return window.SilviaMachine||null}
+  /* a cause or check can be a list of segments for some machines only; the Shelly's need it chosen */
+  function okw(w){var m=M();if(!w)return true;if(!m)return !/(^|;)shelly/.test(w);return m.matches(w)}
+  function fill(t){var m=M();if(Array.isArray(t))t=m?m.txt(t):t.filter(function(x){return typeof x==='string'||okw(x[1])}).map(function(x){return typeof x==='string'?x:x[0]}).join(' ').replace(/ ([,.;:])/g,'$1');return String(t).replace(/\{gfci\}/g,m?m.text('gfci'):'GFCI or RCD')}
+  function refs(t){
+    return esc(fill(t)).replace(/\[([A-Za-z0-9]+)\]/g,function(_,id){
+      if(CHECKREF.test(id))return '<a class="ref" href="power-on-checks.html#'+id+'">'+id+'</a>';
+      if(/^(AC|LV|G|OP|SH)[0-9]+$/.test(id))return '<a class="ref" href="'+esc(mapHref('run:'+id))+'">'+id+'</a>';
+      return '['+id+']';
+    });
+  }
+%%INCLUDE:maplink.js%%
+  /* a symptom's fig: the runbook's diagrams of the parts to check, worded for Your Silvia */
+  %%INCLUDE:runbook-figs.js%%
+  %%INCLUDE:page-figs.js%%
+  RBF.init(PF());
+  /* the symptom's wiring on the wiring reference's drawing (see maplink.js) */
+  function tmap(t){
+    if(t.map==null)return '';var m=window.SilviaMachine||null;
+    var l=(typeof t.map==='string'?[['On the wiring map',t.map]]:t.map).filter(function(x){return okw(x[2])});
+    return l.length?'<p class="tb-map">'+l.map(function(x){return '<a href="'+esc(mapHref(x[1],x[3]?{label:x[3]}:{}))+'">'+esc(x[0])+'</a>'}).join(' · ')+'</p>':'';
+  }
+  function wlabel(w){return w.split(';').filter(function(c){return c.charAt(0)!=='!'}).join(';').replace('model:E','E model').replace('ver:V1','V1 only').replace(/ver:V5,V6/,'V5 and V6').replace('shelly','With the Shelly').replace(';',' · ')}
+  var cat='all',q='';
+  function visible(t){
+    if(!okw(t.w))return false;
+    if(cat!=='all'&&t.c!==cat)return false;
+    if(!q)return true;
+    var hay=(t.s+' '+t.causes.map(fill).join(' ')+' '+t.check.map(fill).join(' ')).replace(/\{gfci\}/g,'GFCI RCD breaker').toLowerCase();
+    return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0});
+  }
+  function render(){
+    var shown=T.filter(visible),m=M();RBF.reset();
+    $('cats').innerHTML=[['all','All']].concat(CATS).map(function(c){
+      var n=c[0]==='all'?T.filter(function(t){return okw(t.w)}).length:T.filter(function(t){return t.c===c[0]&&okw(t.w)}).length;
+      return '<button type="button" class="chip" data-cat="'+c[0]+'" aria-pressed="'+(cat===c[0])+'">'+esc(c[1])+' <span class="n">'+n+'</span></button>';
+    }).join('');
+    var html='';
+    CATS.forEach(function(c){
+      var items=shown.filter(function(t){return t.c===c[0]});if(!items.length)return;
+      html+='<h2 class="cat-h">'+esc(c[1])+'</h2>';
+      items.forEach(function(t){
+        html+='<details class="tb'+(t.d?' danger':'')+'" id="'+tslug(T.indexOf(t))+'"'+(q?' open':'')+'><summary><span class="sym">'+esc(fill(t.s))+(t.w&&!(m&&m.decided&&m.decided(t.w))?'<span class="vtag">'+esc(wlabel(t.w))+'</span>':'')+'</span><span class="first">Most likely: '+refs(t.causes[0])+'</span><span class="flag">'+(t.d?'<span class="unplug">Unplug now</span>':'')+'<span class="chev" aria-hidden="true"></span></span></summary>'+
+          '<div class="tb-body"><div><h3>Likely causes, in order</h3><ol>'+t.causes.filter(function(x){return fill(x)}).map(function(x){return '<li>'+refs(x)+'</li>'}).join('')+'</ol></div><div><h3>What to do</h3><ul>'+t.check.filter(function(x){return fill(x)}).map(function(x){return '<li>'+refs(x)+'</li>'}).join('')+'</ul>'+tmap(t)+'</div>'+(t.fig?'<div class="tb-figs">'+RBF.figs(t.fig)+'</div>':'')+'<div class="src">Source: '+esc(t.src)+'</div></div></details>';
+      });
+    });
+    $('list').innerHTML=html||'<p class="empty">Nothing matches. Try fewer words, or pick All.</p>';
+    RBF.mount($('list'));
+    $('count').textContent=shown.length+' of '+T.filter(function(t){return okw(t.w)}).length+' symptoms';
+  }
+  $('q').addEventListener('input',function(){q=this.value.trim().toLowerCase();render()});
+  $('cats').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;cat=b.getAttribute('data-cat');render()});
+  $('openall').addEventListener('click',function(){var ds=document.querySelectorAll('details.tb'),anyClosed=Array.prototype.some.call(ds,function(d){return !d.open});Array.prototype.forEach.call(ds,function(d){d.open=anyClosed});this.textContent=anyClosed?'Collapse all':'Expand all'});
+  window.addEventListener('silvia-machine',render);
+  window.addEventListener('beforeprint',function(){Array.prototype.forEach.call(document.querySelectorAll('details.tb'),function(d){d.open=true})});
+  render();
+  function fromHash(){
+    var id=(location.hash||'').slice(1);if(id.indexOf('t-')!==0)return;
+    var el=document.getElementById(id);
+    if(!el&&(cat!=='all'||q)){cat='all';q='';var qi=document.getElementById('q');if(qi)qi.value='';render();el=document.getElementById(id)}
+    if(!el)return;el.open=true;el.scrollIntoView({block:'start'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},2600);
+  }
+  fromHash();window.addEventListener('hashchange',fromHash);
+})();
+</script>

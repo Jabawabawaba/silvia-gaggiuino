@@ -462,6 +462,9 @@ body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
   var FAC=%%FAC%%;
   var RUNS=VAR[0].runs,byId={},SH=false;
   function shOn(){var m=window.SilviaMachine;return !!(m&&m.shelly&&m.shelly())}
+  /* the ToFnLED is an extra in Your Silvia: its cable (OP2) is listed only once it's ticked */
+  function tofOn(){var m=window.SilviaMachine;return !!(m&&m.tof&&m.tof())}
+  var TF=false;
   var SYS=%%SYS%%;
   var CONN=%%CONN%%;
   var LAYERS=[['all','All',null],['line','Line and heater','var(--w-l)'],['N','Neutral','var(--w-n)'],['E','Earth','var(--w-e)'],['lv','Low voltage','var(--w-lv)'],['opt','Optional','var(--w-opt)']];
@@ -535,7 +538,7 @@ body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
     if(!VAR[0].svg){VAR[0].svg=sc.innerHTML;VAR[1].svg=t?t.innerHTML:VAR[0].svg}
     if(SH||sc.innerHTML!==VAR[0].svg)sc.innerHTML=VAR[SH?1:0].svg;
     svg=sc.querySelector('.dia');
-    RUNS=VAR[SH?1:0].runs;byId={};RUNS.forEach(function(r){byId[r.id]=r});
+    TF=tofOn();RUNS=VAR[SH?1:0].runs.filter(function(r){return TF||r.id!=='OP2'});byId={};RUNS.forEach(function(r){byId[r.id]=r});
     PARTN={};Array.prototype.forEach.call(svg.querySelectorAll('.phit'),function(r){PARTN[r.getAttribute('data-part')]=r.textContent});
     ENDS={};Array.prototype.forEach.call(svg.querySelectorAll('.run'),function(g){ENDS[g.getAttribute('data-run')]=[g.getAttribute('data-a'),g.getAttribute('data-b')]});
     /* the stepper walks the drawn runs in the list's order */
@@ -848,7 +851,7 @@ body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
   }
   window.addEventListener('hashchange',applyHash);
   /* the Shelly chosen or dropped in Your Silvia: swap the drawing and list in place */
-  window.addEventListener('silvia-machine',function(){if(shOn()===SH)return;stopAnim();view='mine';fsel=null;sel=null;selPart=null;selSet=null;setLabel='';layer='all';load();paint();viewUI()});
+  window.addEventListener('silvia-machine',function(){if(shOn()===SH&&tofOn()===TF)return;stopAnim();view='mine';fsel=null;sel=null;selPart=null;selSet=null;setLabel='';layer='all';load();paint();viewUI()});
 
   /* ---------- Out of the box, and Show the change ----------
      The factory view swaps the drawing for the stock circuit; tapping a wire or part there gets its own card. Show the
