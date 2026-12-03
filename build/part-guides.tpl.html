@@ -9,10 +9,10 @@
 %%INCLUDE:part-defs.svg.html%%
 <div class="wrap">
   <header class="top">
-    <div class="plate"><span class="rivet" aria-hidden="true"></span><span><b>Install</b></span><span>Part guides</span><span><span data-when="!shelly">nine</span><span data-when="shelly">ten</span> guides, drawn step by step</span><span class="rivet" aria-hidden="true"></span></div>
+    <div class="plate"><span class="rivet" aria-hidden="true"></span><span><b>Install</b></span><span>Part guides</span><span><span data-when="!shelly">ten</span><span data-when="shelly">eleven</span> guides, drawn step by step</span><span class="rivet" aria-hidden="true"></span></div>
     <h1>Part Guides</h1>
-    <p class="lede">The thermocouple, the pressure sensor, the wires themselves, the SSR and the switches, then the screen housing, the ToFnLED, firmware updates and the hardware scales, each drawn step by step for a Silvia.<span data-when="shelly"> The Shelly smart relay comes last.</span> Tap a step to watch it, or step through with the arrows. The <a href="%%LINK_RUNBOOK%%">runbook</a> has the same work in order with everything else, and the <a href="%%LINK_WIRING%%">wiring reference</a> has every run.</p>
-    <nav class="pg-jump" aria-label="Guides on this page"><a class="chip" href="#tc">Thermocouple</a><a class="chip" href="#ps">Pressure sensor</a><a class="chip" href="#wire">Making the wires</a><a class="chip" href="#ssr">SSR</a><a class="chip" href="#sw">Switches</a><a class="chip" href="#scr">Screen</a><a class="chip" href="#tof">ToFnLED</a><a class="chip" href="#fw">Firmware</a><a class="chip" href="#scl">Scales</a><a class="chip" href="#shl" data-when="shelly">Shelly</a></nav>
+    <p class="lede">The thermocouple, the pressure sensor, the wires themselves, the pump's thermal fuse, the SSR and the switches, then the screen housing, the ToFnLED, firmware updates and the hardware scales, each drawn step by step for a Silvia.<span data-when="shelly"> The Shelly smart relay comes last.</span> Tap a step to watch it, or step through with the arrows. The <a href="%%LINK_RUNBOOK%%">runbook</a> has the same work in order with everything else, and the <a href="%%LINK_WIRING%%">wiring reference</a> has every run.</p>
+    <nav class="pg-jump" aria-label="Guides on this page"><a class="chip" href="#tc">Thermocouple</a><a class="chip" href="#ps">Pressure sensor</a><a class="chip" href="#wire">Making the wires</a><a class="chip" href="#pf">Pump fuse</a><a class="chip" href="#ssr">SSR</a><a class="chip" href="#sw">Switches</a><a class="chip" href="#scr">Screen</a><a class="chip" href="#tof">ToFnLED</a><a class="chip" href="#fw">Firmware</a><a class="chip" href="#scl">Scales</a><a class="chip" href="#shl" data-when="shelly">Shelly</a></nav>
   </header>
 
   <div class="warn"><strong>Cord out, boiler cold</strong><p>Unplug the machine and let the boiler cool before you open it. The drawings show what your hands do, not to scale. There's no official Silvia guide: these steps follow realNiche's harness and the Silvia builds on the Gaggiuino Discord, as the rest of this site does.</p></div>
@@ -63,6 +63,24 @@
     <div class="pg" id="pg-wire-g">
       <div class="pg-figcol">
         <figure class="pg-fig">%%INCLUDE:part-wire.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="pf" aria-labelledby="h-pf">
+    <div class="sec-h"><h2 id="h-pf">Pump thermal fuse</h2><span class="sum">stays · where fitted</span></div>
+    <p class="pg-where" id="pg-pf-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>AC10 and AC11, sharing one spade sized for two wires, and AC14</li><li>Cable ties</li><li>A multimeter for the check</li></ul></div>
+      <div><span class="k">What it does</span><p>It sits in the pump's neutral, on the pump, and opens if the pump overheats, so the pump stops. It stays in the circuit through the install. If it ever opens for good the pump won't run until it's replaced: it's never bridged or left out.</p></div>
+    </div>
+    <div class="pg" id="pg-pf-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-pf.svg.html%%
           <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
         </figure>
         <p class="pg-now" aria-hidden="true"></p>
