@@ -55,7 +55,7 @@ Thread attachments (not included here; see the Discord threads):
 
 ## 3. Wiring
 
-- Reference diagram: realNiche's, at github.com/thejobbitt/gaggiuino_resources, in `wiring_diagrams/rancilio_silvia` (the thread called the folder "Wiring Diagrams/Rancilio Silvia"; it has since been renamed). Covers 110-240 VAC, PCB v3.1/v4.0, with Nextion NX3224F024, Headless E177, or ESP32-S3 display options. Eco machines require full custom wiring.
+- Reference diagram: realNiche's, at github.com/thejobbitt/gaggiuino_resources, in `wiring_diagrams/other_machines/rancilio_silvia` (the thread called the folder "Wiring Diagrams/Rancilio Silvia"; it has since been renamed and moved under `other_machines`). Covers 110-240 VAC, PCB v3.1/v4.0, with Nextion NX3224F024, Headless E177, or ESP32-S3 display options. Eco machines require full custom wiring.
 - Thick lines = high voltage, thin lines = low voltage.
 - Plumbing BOM: link in thread was broken (listed as unknown).
 
@@ -275,7 +275,7 @@ A US Silvia V6 on PCB v4 and Gen 3. After wiring, everything worked except the h
 
 ## 10. Links
 
-- realNiche wiring diagram (current): https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/rancilio_silvia
+- realNiche wiring diagram (current): https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/other_machines/rancilio_silvia
 - realNiche original 2023 diagram (historical): https://github.com/thejobbitt/gaggiuino-build/tree/main/wiring/Rancilio%20Silvia
 - Firmware pin definitions: https://github.com/Zer0-bit/gaggiuino/blob/release/stm32-blackpill/src/pindef.h
 - Screen enclosure V1-V4: https://www.printables.com/model/691527-unofficial-nextion-display-enclosure-for-gaggiuino

@@ -10,27 +10,31 @@ place in the model, and site.py fails if the model is missing anything the drawi
 Axes, in mm: x to your right as you face the front of the machine, y up, z toward you. The origin is the middle of the
 floor of the case. The case is drawn 234 mm wide, 290 mm deep and 338 mm tall, about a Silvia's own size.
 
-There is no official Silvia drawing, from Rancilio or the Gaggiuino docs, so positions come from:
+Rancilio publishes exploded parts diagrams of the Silvia but no layout or wiring drawing, and the Gaggiuino docs have
+none for it, so positions come from:
 - Rancilio's spare parts catalogue for the Silvia M (RLCSILVIAM v.22, February 2021): its exploded views of the housing,
   the brewing group and the hydraulic system. The switch column on the left of the front panel (coffee, water, steam
-  from the top), the power switch and lights right of it, the steam knob on the right; the tank at the back under the
-  lid; the boiler upright with the group bolted under it; the heating element fitted up through the boiler, its two
-  pins out of the top; the brew (100 °C) and steam (140 °C) thermostats on the boiler's top, the 165 °C safety
-  thermostat on its side; the 3-way valve on the side of the group; the expansion valve (the OPV) on the boiler's side.
+  from the top: items 9, 10 and 13), the power switch (12) and the light frame (11) right of it at the top, the steam
+  knob on the right; the tank at the back under the lid; the boiler upright on the group's casting, whose brew head
+  reaches forward of the boiler; the 100 °C (brew, item 3) and 140 °C
+  (steam, item 4) thermostats on holes along the top's front edge, brew on the left; the 165 °C safety thermostat in the
+  boiler's side below the rim; the expansion valve (the OPV) off the boiler's right side at the top; the 3-way valve on
+  the left of the group; the pump lying left to right, outlet on the right.
 - GaggiMate's Silvia installation guide (a community project's), whose photos are of a Silvia V6 E: the boiler left of
-  centre behind the front panel with its top plate under the cup tray (element pins left of centre, steam outlet at
-  the rear, the thermostats on a clamp bracket along the front edge, three clamp holes), the safety thermostat on the
-  boiler's front side below the top plate, the expansion valve's elbow on the boiler's right side, the pump lying left
-  to right at the back under the tank, outlet on the right, and the 3-way valve in the compartment under the group
-  head, left of the group.
+  centre behind the front panel (element pins in a nut left of and a little behind centre, steam outlet at the rear,
+  each thermostat under its own strap clamp on three screw holes along the front edge), the safety thermostat in the
+  boiler's front side, the OPV's elbow on the right at the top plate, the pump under the tank shelf at the back with
+  its outlet on the right, the 3-way valve at the back of the bay under the group head, and where the power switch and
+  its lights sit on the front panel (right of the column, the lights about at the middle).
 - Talon's build on the Gaggiuino Discord (this site's install notes): the SSR on the left wall, left of the 3-way valve;
   the PCB in its housing right of the valve (or beside the pump); mains routed high, low voltage to the PCB on the
   right; mains, the pump hose and the pump wiring through the centre at the back.
 
 Placed for clarity, not from a photo: which spade is which on every switch, the lamp, the safety thermostat, the
-element, the valve and the pump; which thermostat sits in which clamp place; the boiler's earth tab; the power inlet's
-place on the back; the SSR's and the PCB's own orientation and the sockets on the PCB's face; where the screen sits
-(it depends on the mount); the Shelly's enclosure, the splices and where the loom runs. The page says so.
+element, the valve and the pump; the boiler's earth tab; the power inlet's place on the back; the SSR's height on the
+wall, its and the PCB's own orientation and the sockets on the PCB's face; where the screen sits (it depends on the
+mount); the Shelly's enclosure, the splices and where the loom runs. The thermocouple is drawn in the left-most clamp
+hole, one of the two GaggiMate's guide suggests. The page says so.
 """
 import json
 import math
@@ -143,7 +147,7 @@ XW, ZB, ZF, H = 117.0, -145.0, 145.0, 338.0
 
 def build():
     m = Model()
-    bx, bz = -42.0, 68.0          # the boiler's axis (and the group's, under it)
+    bx, bz = -42.0, 68.0          # the boiler's axis; the group's brew axis is a little in front of it
     # ----- shell: the case, walls drawn from the inside only; the rest of the machine as ghosts, for bearings
     px, py, pz = 8.0, 44.0, -96.0  # the pump
     m.shell = {
@@ -154,27 +158,27 @@ def build():
             box((0, 238, -96), (178, 186, 96), "ghost"),
             # the drip tray and its grate, at the front under the group
             box((0, 22, 104), (226, 32, 84), "ghost"),
-            # the group head under the boiler, the portafilter and its handle
-            cyl((bx, 182, bz), 36, 36, "ghost2"), cyl((bx, 158, bz + 4), 33, 14, "ghost2"),
-            tube([(bx, 156, bz + 36), (bx - 4, 152, bz + 90), (bx - 8, 146, bz + 150)], 7, "ghost2"),
+            # the group head under the boiler, its brew axis a little in front of the boiler's; the portafilter and handle
+            cyl((bx, 182, bz + 24), 36, 36, "ghost2"), cyl((bx, 158, bz + 28), 33, 14, "ghost2"),
+            tube([(bx, 156, bz + 60), (bx - 4, 152, bz + 114), (bx - 8, 146, bz + 174)], 7, "ghost2"),
             # the steam pipe from the boiler's top to the steam valve, the valve and its knob on the right, the wand
             tube([(bx + 12, 296, bz - 26), (bx + 14, 312, bz - 26), (60, 312, bz - 26), (88, 300, 60), (88, 262, 104)], 3, "ghost2"),
             cyl((88, 256, 112), 11, 34, "ghost2", a="z"), cyl((88, 256, 154), 18, 20, "ghost2", a="z"),
             tube([(88, 238, 120), (92, 160, 128), (96, 100, 134)], 5, "ghost2"),
-            # the expansion valve (the OPV) on the boiler's right side, and the hose from the pump up to it
-            cyl((bx + 52, 230, bz), 6, 22, "ghost2", a="x"), cyl((bx + 64, 214, bz), 8, 34, "ghost2"),
-            tube([(px + 66, py, pz), (px + 74, py + 40, pz + 30), (60, 150, 10), (bx + 64, 196, bz)], 4, "ghost2"),
+            # the expansion valve (the OPV) off the boiler's right side at the top plate, and the hose from the pump up
+            # to the pressure tee under it
+            cyl((bx + 50, 284, bz), 6, 20, "ghost2", a="x"), cyl((bx + 64, 272, bz), 8, 26, "ghost2"),
+            tube([(px + 66, py, pz), (px + 74, py + 40, pz + 30), (60, 170, 20), (bx + 76, 250, bz)], 4, "ghost2"),
             # the 3-way valve's drain, down into the drip tray
-            tube([(bx - 52, 168, bz - 4), (bx - 52, 120, bz + 2), (bx - 50, 44, bz + 20)], 4, "ghost2"),
+            tube([(bx - 40, 152, bz - 14), (bx - 42, 110, bz - 6), (bx - 44, 44, bz + 20)], 4, "ghost2"),
             # the tank's tube down to the pump's inlet
             tube([(-60, 160, -96), (-62, 90, -100), (px - 40, py, pz)], 4, "ghost2"),
         ],
     }
     # ----- the boiler, upright, the group bolted under it
     boiler = [cyl((bx, 204, bz), 47, 8, "boiler"), cyl((bx, 249, bz), 40, 82, "boiler"), cyl((bx, 292, bz), 41, 4, "boiler"),
-              # the steam outlet's nut at the rear of the top plate, and the clamp bracket along its front edge
+              # the steam outlet's nut at the rear of the top plate
               cyl((bx + 12, 297, bz - 26), 7, 6, "brass"),
-              tube([(bx - 30, 294.6, bz + 14), (bx - 16, 294.6, bz + 30), (bx, 294.6, bz + 34), (bx + 16, 294.6, bz + 30), (bx + 30, 294.6, bz + 14)], 3.4, "brass"),
               # the earth tab on the flange
               box((bx - 50, 204, bz - 16), (6, 10, 8), "steel")]
     m.part("boiler", "Boiler", boiler, lp=(bx, 330, bz - 6), short="Boiler")
@@ -186,28 +190,35 @@ def build():
            of="boiler", q=".elem", lp=(ex - 6, 318, ez - 6), short="Element")
     m.t("el:1", (ex - 4, 309, ez), Y, "boiler", "element 1", ("BT",), lead=8, own="elem")
     m.t("el:2", (ex + 4, 309, ez), Y, "boiler", "element 2", ("BT",), lead=8, own="elem")
-    # the 165 °C safety thermostat, screwed into the boiler's front side below the top plate, its spades either side
+    # the 165 °C safety thermostat, screwed into the boiler's front side below the top plate; its spades point up
     sy = 264.0
     m.part("sf", "Safety thermostat, 165 °C", [cyl((bx, sy, bz + 43), 7, 6, "brass", a="z"), cyl((bx, sy, bz + 53), 9, 14, "cream", a="z"),
-                                                spade((bx + 13, sy + 2, bz + 53), X), spade((bx - 13, sy + 2, bz + 53), NX)],
-           of="boiler", q=".sfb", lp=(bx, sy + 18, bz + 60), short="Safety thermostat")
-    m.t("sf:1", (bx + 13, sy + 2, bz + 53), X, "boiler", "terminal 1", ("FC", "BT"), lead=7, own="sf")
-    m.t("sf:2", (bx - 13, sy + 2, bz + 53), NX, "boiler", "terminal 2", ("FL", "FC", "BT"), lead=7, own="sf")
-    # the brew and steam thermostats (out of the box) in the clamp places along the top plate's front edge; the
-    # thermocouple goes in the middle hole, which the clamps used
-    for pid, nm, dx in (("st", "Steam thermostat, 140 °C", -20), ("bt", "Brew thermostat, 100 °C", 20)):
-        tx, tz = bx + dx, bz + 22
-        m.part(pid, nm, [cyl((tx, 299, tz), 8, 9, "dark"), box((tx, 304, tz), (20, 1.6, 5), "steel"),
+                                                spade((bx + 5, sy + 15, bz + 53), Y), spade((bx - 5, sy + 15, bz + 53), Y)],
+           of="boiler", q=".sfb", lp=(bx, sy - 17, bz + 62), short="Safety thermostat")
+    m.t("sf:1", (bx + 5, sy + 15, bz + 53), Y, "boiler", "terminal 1", ("FC", "BT"), lead=7, own="sf")
+    m.t("sf:2", (bx - 5, sy + 15, bz + 53), Y, "boiler", "terminal 2", ("FL", "FC", "BT"), lead=7, own="sf")
+    # the brew (100 °C) and steam (140 °C) thermostats along the top plate's front edge, brew on the left as in
+    # Rancilio's diagram, each under its own strap clamp on two of three screw holes (out of the box); the
+    # thermocouple goes in the left-most hole, which the brew thermostat's clamp used
+    HOLE = {"A": (bx - 26, bz + 22), "B": (bx, bz + 34), "C": (bx + 26, bz + 22)}
+    for pid, nm, h0, h1 in (("bt", "Brew thermostat, 100 °C", "A", "B"), ("st", "Steam thermostat, 140 °C", "B", "C")):
+        (ax, az), (cx, cz) = HOLE[h0], HOLE[h1]
+        tx, tz = (ax + cx) / 2, (az + cz) / 2 - 2
+        m.part(pid, nm, [cyl((tx, 299, tz), 8, 9, "dark"),
+                         tube([(ax, 295.5, az), (tx, 304.5, tz), (cx, 295.5, cz)], 1.2, "steel"),
+                         cyl((ax, 296, az), 2.6, 3, "steel"), cyl((cx, 296, cz), 2.6, 3, "steel"),
                          spade((tx - 4, 312, tz), Y), spade((tx + 4, 312, tz), Y)],
                lp=(tx, 322, tz + 4), short=nm.split(",")[0])
         m.t(pid + ":a", (tx - 4, 312, tz), Y, pid, "", ("BT",), lead=7)
         m.t(pid + ":b", (tx + 4, 312, tz), Y, pid, "", ("BT",), lead=7)
-    m.part("tc", "Thermocouple", [cyl((bx, 298, bz + 30), 3.2, 8, "steel"), cyl((bx, 304, bz + 30), 1.8, 6, "copper")],
-           of="boiler", lp=(bx + 6, 318, bz + 34), short="Thermocouple")
-    m.t("tc", (bx, 307, bz + 30), Y, "tc", "", ("BT",), lead=8)
-    # ----- the 3-way valve, on the left side of the group, under the boiler; its spades on its front, for clarity
-    vx, vy, vz = bx - 52, 184.0, bz - 4
-    m.part("sol", "3-way solenoid valve", [box((vx, vy, vz), (26, 30, 24), "black"), cyl((vx, vy - 20, vz), 7, 10, "brass"),
+    hx, hz = HOLE["A"]
+    m.part("tc", "Thermocouple", [cyl((hx, 298, hz), 3.2, 8, "steel"), cyl((hx, 304, hz), 1.8, 6, "copper")],
+           of="boiler", lp=(hx - 4, 318, hz + 4), short="Thermocouple")
+    m.t("tc", (hx, 307, hz), Y, "tc", "", ("BT",), lead=8)
+    # ----- the 3-way valve, hanging under the left side of the group's casting, at the back of the bay under the
+    # group; its spades on its front, for clarity
+    vx, vy, vz = bx - 40, 176.0, bz - 14
+    m.part("sol", "3-way solenoid valve", [box((vx, vy, vz), (22, 30, 24), "black"), cyl((vx, vy - 20, vz), 7, 10, "brass"),
                                            spade((vx, vy + 9, vz + 12), Z), spade((vx - 6, vy - 5, vz + 12), Z), spade((vx + 6, vy - 5, vz + 12), Z)],
            lp=(vx - 6, vy + 24, vz + 4), short="3-way valve")
     m.t("sol:gnd", (vx, vy + 9, vz + 12), Z, "sol", "earth", ("SOL",), lead=8)
@@ -241,30 +252,31 @@ def build():
                 pr.append(spade((x0 + dx, y0 + dy, TIP), NZ))
         m.part(pid, nm, pr, lp=(x0, y0 + 20, SZ - 6), short=short)
     for pid, nm, y0 in (("brew", "Brew switch", 306.0), ("hw", "Hot water switch", 276.0), ("steam", "Steam switch", 246.0)):
-        switch(pid, nm, -86.0, y0, nm)
+        switch(pid, nm, -74.0, y0, nm)
         # the drawing's left pole is the one the harness uses (signal on its centre spade, ground on its outer); out of
         # the box it is the neutral pole, and the right one the line pole. No names on these spades: the harness
         # drawing's top row is the centre spades, but out of the box which spade is which isn't known
-        m.t(pid + ":Nin", (-80, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=9)
-        m.t(pid + ":Nout", (-80, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=9)
-        m.t(pid + ":Lin", (-92, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=9)
-        m.t(pid + ":Lout", (-92, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=9)
-    switch("pwr", "Power switch", -40.0, 306.0, "Power switch")
-    m.t("pwr:Lout", (-34, 311, TIP), NZ, "pwr", "L centre", ("FC", "FL"), lead=9)
-    m.t("pwr:Lin", (-34, 301, TIP), NZ, "pwr", "L outer", ("FC", "FL"), lead=9)
-    m.t("pwr:Nout", (-46, 311, TIP), NZ, "pwr", "N centre", ("FC", "FL"), lead=9)
-    m.t("pwr:Nin", (-46, 301, TIP), NZ, "pwr", "N outer", ("FC", "FL"), lead=9)
-    lx, ly = -12.0, 290.0
+        m.t(pid + ":Nin", (-68, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=9)
+        m.t(pid + ":Nout", (-68, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=9)
+        m.t(pid + ":Lin", (-80, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=9)
+        m.t(pid + ":Lout", (-80, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=9)
+    switch("pwr", "Power switch", -15.0, 306.0, "Power switch")
+    m.t("pwr:Lout", (-9, 311, TIP), NZ, "pwr", "L centre", ("FC", "FL"), lead=9)
+    m.t("pwr:Lin", (-9, 301, TIP), NZ, "pwr", "L outer", ("FC", "FL"), lead=9)
+    m.t("pwr:Nout", (-21, 311, TIP), NZ, "pwr", "N centre", ("FC", "FL"), lead=9)
+    m.t("pwr:Nin", (-21, 301, TIP), NZ, "pwr", "N outer", ("FC", "FL"), lead=9)
+    lx, ly = 8.0, 298.0
     m.part("lamp", "Heating lamp", [cyl((lx, ly, ZF - 4), 5, 12, "orange", a="z"), cyl((lx, ly, ZF - 16), 4, 12, "dark", a="z"),
                                     spade((lx, ly + 5, 124), NZ), spade((lx, ly - 5, 124), NZ)],
            lp=(lx + 4, ly - 14, ZF - 8), short="Heating lamp")
     m.t("lamp:L", (lx, ly + 5, 124), NZ, "lamp", "L", ("FC",), lead=8)
     m.t("lamp:N", (lx, ly - 5, 124), NZ, "lamp", "N", ("FC",), lead=8)
-    # ----- the install: the SSR on the left wall, left of the 3-way valve; the PCB in its housing on the right
-    rx, ry, rz = -XW + 14, 112.0, 22.0
-    fx = rx + 12.4     # the SSR's face, toward the middle
+    # ----- the install: the SSR on the left wall, left of the 3-way valve and a little below it; the PCB in its
+    # housing on the right
+    rx, ry, rz = -XW + 11.5, 130.0, bz - 8
+    fx = rx + 11.6     # the SSR's face, toward the middle
     SCR = {"ssr:2": (ry + 12, rz + 20), "ssr:1": (ry - 12, rz + 20), "ssr:+": (ry + 12, rz - 20), "ssr:-": (ry - 12, rz - 20)}
-    m.part("ssr", "Solid-state relay (SSR)", [box((rx, ry, rz), (24, 45, 58), "white"), box((fx, ry, rz), (1, 34, 30), "blue")] +
+    m.part("ssr", "Solid-state relay (SSR)", [box((rx, ry, rz), (23, 44, 60), "white"), box((fx, ry, rz), (1, 34, 30), "blue")] +
            [cyl((fx + .6, y, z), 4, 3, "steel", a="x") for y, z in SCR.values()],
            lp=(fx + 4, ry + 32, rz), short="SSR")
     for nm, (y, z) in SCR.items():
@@ -297,11 +309,11 @@ def build():
             # the sensor and screen cables end in one plug on the socket's middle
             m.t(J, (face - 5, qy + cv, qz + cu), NX, "pcb", "", ("LR",), lead=8)
     m.part("pcb", "Gaggiuino PCB", pcb, lp=(face - 4, qy + 42, qz), short="PCB")
-    # ----- the pressure sensor, hanging below its tee at the expansion valve on the boiler's right side
+    # ----- the pressure sensor, hanging below its tee under the expansion valve, at the boiler's right side
     sx, sz = bx + 64, bz
-    m.part("psens", "Pressure sensor and tee", [cyl((sx, 196, sz), 6, 14, "brass"), cyl((sx, 175, sz), 10, 26, "steel"), cyl((sx, 157, sz), 6, 10, "black")],
-           lp=(sx + 14, 186, sz), short="Pressure sensor")
-    m.t("psens", (sx, 152, sz), NY, "psens", "", ("PSN",), lead=8)
+    m.part("psens", "Pressure sensor and tee", [cyl((sx, 250, sz), 6, 14, "brass"), cyl((sx, 228, sz), 10, 26, "steel"), cyl((sx, 210, sz), 6, 10, "black")],
+           lp=(sx + 16, 236, sz), short="Pressure sensor")
+    m.t("psens", (sx, 205, sz), NY, "psens", "", ("PSN",), lead=8)
     # ----- the screen, on the top at the front (where it sits depends on the mount); its cable goes in at the top
     m.part("screen", "4.3 in screen", [box((40, 375, 132), (112, 72, 14), "black"), box((40, 375, 139.4), (96, 58, .8), "screen")],
            lp=(40, 422, 132), short="Screen")
@@ -313,9 +325,9 @@ def build():
     m.part("shelly", "Shelly smart relay", [box((ex2, ey2 + 8, ez2 + 4), (42, 18, 36), "blue")], lp=(ex2, ey2 + 26, ez2 + 4), short="Shelly")
     for i, nm in enumerate(("O", "SW", "L", "N")):
         m.t(f"sh:{nm}", (ex2 - 15 + i * 10, ey2 + 8, ez2 + 23), Z, "shelly", nm, ("EN",), lead=5)
-    m.part("nsp", "BN2 neutral splice", [cyl((-42, 284, 104), 3, 16, "blue", a="x")], lp=(-42, 294, 104), short="BN2 splice")
-    m.t("nsp:a", (-50, 284, 104), NX, "nsp", "", ("FC", "FL"), lead=6)
-    m.t("nsp:b", (-34, 284, 104), X, "nsp", "", ("FC", "FL"), lead=6)
+    m.part("nsp", "BN2 neutral splice", [cyl((-15, 282, 110), 3, 16, "blue", a="x")], lp=(-15, 272, 110), short="BN2 splice")
+    m.t("nsp:a", (-23, 282, 110), NX, "nsp", "", ("FC", "FL"), lead=6)
+    m.t("nsp:b", (-7, 282, 110), X, "nsp", "", ("FC", "FL"), lead=6)
     m.part("pled", "Power LED (5 V)", [cyl((lx, 314, ZF - 4), 4, 12, "green", a="z"), cyl((lx, 314, ZF - 16), 3.5, 12, "dark", a="z")],
            lp=(lx + 4, 330, ZF - 8), short="Power LED")
     m.t("pled:+", (lx + 3, 314, 124), NZ, "pled", "+", ("FC",), lead=8)
@@ -327,28 +339,28 @@ def build():
     # ----- the loom: mains up the left wall and across the front top, low voltage up the right wall to the PCB, the
     # pump's wiring and the inlet's through the middle at the back
     n = m.node
-    n("FL", (-86, 278, 96)); n("FC", (-26, 298, 98)); n("FR", (40, 300, 100))
+    n("FL", (-74, 276, 98)); n("FC", (-6, 298, 100)); n("FR", (40, 300, 100))
     n("BT", (bx - 8, 322, bz - 30))
     n("LWT", (-104, 262, 26)); n("LWB", (-104, 150, 26))
-    n("SOL", (vx + 4, 160, vz + 30))
+    n("SOL", (vx - 6, 150, vz + 18))
     n("LC", (-36, 128, 14)); n("LR", (66, 126, 24))
     n("RWT", (104, 290, 92)); n("RWB", (104, 168, 40))
     n("RS", (0, 116, -36)); n("PU", (px, 88, pz + 6)); n("IN", (ix, 76, ZB + 30)); n("EN", (ex2, ey2 + 8, ZB + 12))
-    n("PSN", (sx, 136, sz - 10)); n("SC", (88, 330, 112))
+    n("PSN", (sx + 10, 190, sz - 8)); n("SC", (88, 330, 112))
     e = m.edge
     e("FL", "FC"); e("FC", "FR")
     e("FL", "LWT", "L"); e("LWT", "LWB", "L"); e("LWB", "LC", "L"); e("BT", "LWT", "L"); e("BT", "FL"); e("BT", "FC")
     e("LWB", "SOL"); e("SOL", "LC")
     e("LC", "LR"); e("LC", "RS"); e("LR", "RS"); e("RS", "PU"); e("RS", "IN"); e("PU", "IN"); e("IN", "EN"); e("RS", "EN")
     e("LR", "RWB", "R"); e("RWB", "RWT", "R"); e("RWT", "FR", "R"); e("RWT", "SC"); e("SC", "FR")
-    e("PSN", "LR"); e("PSN", "LC")
+    e("PSN", "LR"); e("PSN", "LC"); e("PSN", "RWB")
     e("BT", "RWT", "R")
     # ----- camera spots
     m.areas = {
         "whole": {"n": "Whole machine", "c": V(0, 176, 0), "r": 232, "dir": V(-.55, .55, .8)},
-        "sw": {"n": "Switches", "c": V(-50, 282, 112), "r": 92, "dir": V(-.5, .7, -.5)},
+        "sw": {"n": "Switches", "c": V(-40, 282, 112), "r": 92, "dir": V(-.5, .7, -.5)},
         "boiler": {"n": "Boiler", "c": V(bx, 286, bz + 6), "r": 88, "dir": V(-.3, .9, .35)},
-        "lower": {"n": "Valve, SSR and PCB", "c": V(0, 140, 34), "r": 132, "dir": V(-.3, .35, .89)},
+        "lower": {"n": "Valve, SSR and PCB", "c": V(-10, 150, 40), "r": 132, "dir": V(-.3, .35, .89)},
         "pump": {"n": "Pump and inlet", "c": V(28, 60, -104), "r": 92, "dir": V(.5, .75, .45)},
     }
     m.top = {"c": V(0, 200, 0), "r": 210}
