@@ -3,7 +3,8 @@
    A field the user hasn't set never hides anything: with no version, every version's notes show; with no
    voltage, both voltages' notes show and the wording stays generic. Nothing is ever filled in for them.
    The one exception is shelly, the Shelly smart relay add-on (unofficial): its content shows only once the
-   reader chooses it, and "!shelly" marks what it replaces. "!key" is the opposite of key, once that field is set.
+   reader chooses it, and "!shelly" marks what it replaces. tof, the optional ToFnLED, works the same way: its cable on
+   the wiring page and its steps show only once it's ticked. "!key" is the opposite of key, once that field is set.
    Elements with data-mtext="gfci|outlet|volts" get voltage-specific wording.
    txt(x) turns text into what applies: a plain string as is, or a list of segments, each a string (always kept)
    or [text, when] (kept only when the condition matches), joined with spaces. */
@@ -20,9 +21,9 @@
     var ver=VERS.indexOf(s.ver)>=0?s.ver:null;
     var model=newer(ver)&&(s.model==='E'||s.model==='M')?s.model:null;
     var v=Number(s.volts),volts=v===230?230:v===120?120:null;
-    var shelly=s.shelly===true;
-    if(!ver&&!volts&&!shelly)return null;
-    return {ver:ver,model:model,volts:volts,early:ver==='V1'&&s.early===true,shelly:shelly};
+    var shelly=s.shelly===true,tof=s.tof===true;
+    if(!ver&&!volts&&!shelly&&!tof)return null;
+    return {ver:ver,model:model,volts:volts,early:ver==='V1'&&s.early===true,shelly:shelly,tof:tof};
   }
   function read(){try{return clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){return null}}
   var prof=read();
@@ -34,7 +35,7 @@
   /* true unless the profile rules the element out; unknown fields never rule anything out */
   function matches(when){
     if(!when)return true;
-    if(!prof)return conds(when).every(function(c){return c.k!=='shelly'});
+    if(!prof)return conds(when).every(function(c){return c.k!=='shelly'&&c.k!=='tof'});
     return conds(when).every(one);
   }
   /* "!key" holds once the field is set and key doesn't; the Shelly is always set (off until chosen) */
@@ -42,6 +43,7 @@
     if(c.k.charAt(0)==='!'){var inner={k:c.k.slice(1),vals:c.vals};return !decided(c.k.slice(1)+(c.vals.length?':'+c.vals.join(','):''))||!one(inner)}
     return (function(c){
       if(c.k==='shelly')return !!prof.shelly;
+      if(c.k==='tof')return !!prof.tof;
       if(c.k==='ver')return !prof.ver||c.vals.indexOf(prof.ver)>=0;
       if(c.k==='model'){
         if(!prof.ver)return true;
@@ -56,7 +58,7 @@
   /* true when the profile pins down every field the condition depends on (so a "which machines" tag adds nothing) */
   function decided(when){
     /* with nothing picked, the Shelly is still known: it's off until chosen */
-    if(!prof)return conds(when).every(function(c){return c.k==='shelly'||c.k==='!shelly'});
+    if(!prof)return conds(when).every(function(c){return /^!?(shelly|tof)$/.test(c.k)});
     return conds(when).every(function(c){
       var k=c.k.charAt(0)==='!'?c.k.slice(1):c.k;
       if(k==='ver'||k==='early')return !!prof.ver;
@@ -76,10 +78,11 @@
     p=p||prof;if(!p)return 'Set it';
     var a=[];if(p.ver)a.push(p.ver+(newer(p.ver)&&p.model?' '+p.model:''));if(p.volts)a.push(p.volts+' V');
     if(p.shelly)a.push('Shelly');
+    if(p.tof)a.push('ToFnLED');
     return a.join(', ');
   }
   /* "For a V6 M, 120 V Silvia with the Shelly." for printed sheets; empty with nothing set */
-  function forText(p){p=p||prof;if(!p)return '';var b=label(Object.assign({},p,{shelly:false}));return 'For a '+(b?b+' ':'')+'Silvia'+(p.shelly?' with the Shelly':'')+'.'}
+  function forText(p){p=p||prof;if(!p)return '';var b=label(Object.assign({},p,{shelly:false,tof:false}));return 'For a '+(b?b+' ':'')+'Silvia'+(p.shelly?' with the Shelly':'')+'.'}
   function missing(p){
     p=p||prof;if(!p)return [];var m=[];
     if(!p.ver)m.push('version');else if(newer(p.ver)&&!p.model)m.push('model');
@@ -90,7 +93,7 @@
     p=p||prof;
     if(!p)return 'Pick your version and voltage. Until you do, every page shows all the version notes, each tagged with the machines it applies to.';
     var m=missing(p),base=[];if(p.ver)base.push(p.ver+(newer(p.ver)&&p.model?' '+p.model:''));if(p.volts)base.push(p.volts+' V');
-    return 'Pages now show the steps and notes for a '+(base.length?base.join(', ')+' ':'')+'Silvia'+(p.shelly?' with the Shelly smart relay':'')+'.'+(m.length?' Add your '+m.join(' and ')+' to narrow them down; until then those notes all show.':'')+(p.shelly?' The Shelly\'s wires, checks and steps are added.':'');
+    return 'Pages now show the steps and notes for a '+(base.length?base.join(', ')+' ':'')+'Silvia'+(p.shelly?' with the Shelly smart relay':'')+'.'+(m.length?' Add your '+m.join(' and ')+' to narrow them down; until then those notes all show.':'')+(p.shelly?' The Shelly\'s wires, checks and steps are added.':'')+(p.tof?' The ToFnLED\'s cable and steps are added.':'');
   }
   function apply(root){
     root=root||document;
@@ -112,7 +115,7 @@
     try{window.dispatchEvent(new CustomEvent('silvia-machine',{detail:prof}))}catch(e){}
   }
   /* start from what's saved, never from guesses */
-  function current(){return Object.assign({ver:null,model:null,volts:null,early:false,shelly:false},prof||{})}
+  function current(){return Object.assign({ver:null,model:null,volts:null,early:false,shelly:false,tof:false},prof||{})}
   /* ---- nav panel ---- */
   function syncPanel(){
     var pan=document.getElementById('mpanel');if(!pan)return;
@@ -121,6 +124,7 @@
     Array.prototype.forEach.call(pan.querySelectorAll('[data-mm]'),function(b){b.disabled=!nw;b.setAttribute('aria-pressed',String(nw&&b.getAttribute('data-mm')===p.model))});
     Array.prototype.forEach.call(pan.querySelectorAll('[data-mvolt]'),function(b){b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-mvolt'))===p.volts))});
     Array.prototype.forEach.call(pan.querySelectorAll('[data-mshelly]'),function(b){b.setAttribute('aria-pressed',String(!!p.shelly))});
+    Array.prototype.forEach.call(pan.querySelectorAll('[data-mtof]'),function(b){b.setAttribute('aria-pressed',String(!!p.tof))});
     var ew=document.getElementById('m-early-w');if(ew)ew.hidden=p.ver!=='V1';
     var ec=document.getElementById('m-early');if(ec)ec.checked=!!p.early;
     var mh=document.getElementById('m-model-hint');if(mh)mh.hidden=nw;
@@ -145,6 +149,7 @@
         else if(b.hasAttribute('data-mm'))p.model=b.getAttribute('data-mm');
         else if(b.hasAttribute('data-mvolt'))p.volts=Number(b.getAttribute('data-mvolt'));
         else if(b.hasAttribute('data-mshelly'))p.shelly=!p.shelly;
+        else if(b.hasAttribute('data-mtof'))p.tof=!p.tof;
         else if(b.id==='m-clear'){set(null);return}
         else if(b.id==='m-done'){pan.hidden=true;chip.setAttribute('aria-expanded','false');sync();chip.focus();return}
         else return;
@@ -160,7 +165,7 @@
       b.addEventListener('click',function(){
         var p=current(),v=b.getAttribute('data-setmachine');
         if(v.indexOf(':')<0)p.ver=v;
-        else v.split(';').forEach(function(kv){var i=kv.indexOf(':'),k=kv.slice(0,i).trim(),x=kv.slice(i+1).trim();if(k==='ver')p.ver=x;else if(k==='model')p.model=x;else if(k==='volts')p.volts=Number(x);else if(k==='shelly')p.shelly=x==='yes'});
+        else v.split(';').forEach(function(kv){var i=kv.indexOf(':'),k=kv.slice(0,i).trim(),x=kv.slice(i+1).trim();if(k==='ver')p.ver=x;else if(k==='model')p.model=x;else if(k==='volts')p.volts=Number(x);else if(k==='shelly')p.shelly=x==='yes';else if(k==='tof')p.tof=x==='yes'});
         set(p);
       });
     });
@@ -185,6 +190,6 @@
     try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}
     if(pan.hidden)chip.click();
   }
-  window.SilviaMachine={get:function(){return prof},openPanel:openPanel,set:set,current:current,matches:matches,decided:decided,text:text,txt:txt,label:label,forText:forText,missing:missing,summary:summary,apply:apply,shelly:function(){return !!(prof&&prof.shelly)}};
+  window.SilviaMachine={get:function(){return prof},openPanel:openPanel,set:set,current:current,matches:matches,decided:decided,text:text,txt:txt,label:label,forText:forText,missing:missing,summary:summary,apply:apply,shelly:function(){return !!(prof&&prof.shelly)},tof:function(){return !!(prof&&prof.tof)}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();

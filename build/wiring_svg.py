@@ -276,8 +276,9 @@ def part_svgs(sh=False, factory=False):
                 o.append(text(942, y + 3.5, lab, "pinl", "start"))
         o.append(text(996, mid + 4, j, "jn", "start"))
         o.append(text(1030, mid + 4, name, "t", "start"))
-    o.append('<rect x="1100" y="586" width="80" height="26" rx="3" class="hdr hdr-opt"/>')
-    o.append(text(1140, 603, "J2 ToF · back", "tiny"))
+    # J2, the Qwiic socket for the optional ToFnLED, is on the back of the board
+    o.append('<rect x="1090" y="578" width="104" height="38" rx="3" class="hdr hdr-opt"/>')
+    o.append(text(1142, 593, "J2 · ToFnLED", "tiny") + text(1142, 607, "on the PCB's back", "tiny"))
     for i, (lab, x) in enumerate((("GND", 1010), ("TX", 1030), ("RX", 1050), ("5V", 1070))):
         o.append(f'<circle cx="{x}" cy="232" r="3.5" class="pin"/>')
         o.append(text(x, 250, lab, "pinl"))
@@ -308,7 +309,7 @@ for _j, _ys in (("J7", (262, 298)), ("J5", (330, 366)), ("J9", (398, 434)), ("J6
     JHITS.append((_j, 926, _ys[0] - 12, 270, _ys[1] - _ys[0] + 24))
 for _j, _y in (("J13", 730), ("J12", 752), ("J11", 774), ("J10", 796)):
     JHITS.append((_j, 926, _y - 11, 270, 22))
-JHITS.append(("J2", 1096, 582, 88, 34))
+JHITS.append(("J2", 1088, 576, 108, 42))
 
 
 def _build_rest(sh, paths, tags, parts, ends):

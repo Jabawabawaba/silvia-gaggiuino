@@ -1,0 +1,243 @@
+<title>Part Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+%%BASECSS%%
+%%INCLUDE:part-guides.css%%
+</style>
+%%INCLUDE:part-defs.svg.html%%
+<div class="wrap">
+  <header class="top">
+    <div class="plate"><span class="rivet" aria-hidden="true"></span><span><b>Install</b></span><span>Part guides</span><span><span data-when="!shelly">ten</span><span data-when="shelly">eleven</span> guides, drawn step by step</span><span class="rivet" aria-hidden="true"></span></div>
+    <h1>Part Guides</h1>
+    <p class="lede">The thermocouple, the pressure sensor, the wires themselves, the pump's thermal fuse, the SSR and the switches, then the screen housing, the ToFnLED, firmware updates and the hardware scales, each drawn step by step for a Silvia.<span data-when="shelly"> The Shelly smart relay comes last.</span> Tap a step to watch it, or step through with the arrows. The <a href="%%LINK_RUNBOOK%%">runbook</a> has the same work in order with everything else, and the <a href="%%LINK_WIRING%%">wiring reference</a> has every run.</p>
+    <nav class="pg-jump" aria-label="Guides on this page"><a class="chip" href="#tc">Thermocouple</a><a class="chip" href="#ps">Pressure sensor</a><a class="chip" href="#wire">Making the wires</a><a class="chip" href="#pf">Pump fuse</a><a class="chip" href="#ssr">SSR</a><a class="chip" href="#sw">Switches</a><a class="chip" href="#scr">Screen</a><a class="chip" href="#tof">ToFnLED</a><a class="chip" href="#fw">Firmware</a><a class="chip" href="#scl">Scales</a><a class="chip" href="#shl" data-when="shelly">Shelly</a></nav>
+  </header>
+
+  <div class="warn"><strong>Cord out, boiler cold</strong><p>Unplug the machine and let the boiler cool before you open it. The drawings show what your hands do, not to scale. There's no official Silvia guide: these steps follow realNiche's harness and the Silvia builds on the Gaggiuino Discord, as the rest of this site does.</p></div>
+
+  <section class="block" id="tc" aria-labelledby="h-tc">
+    <div class="sec-h"><h2 id="h-tc">Thermocouple</h2><span class="sum">K type · M3 · ungrounded</span></div>
+    <p class="pg-where" id="pg-tc-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>The thermocouple: K type, ungrounded, M3 thread (not the official parts list's M4)</li><li>Thermal paste rated for 180 °C or more</li><li>A screwdriver for the thermostat's clamp screws, and a small flat one for J4</li><li>A multimeter</li></ul></div>
+      <div><span class="k">What it does</span><p>It reports the boiler's temperature to the PCB on J4, in place of the brew thermostat. It must be ungrounded (its junction insulated from the probe body) because the PCB's low-voltage side floats; <a href="how-gaggiuino-works.html#ground">How Gaggiuino works</a> explains why.</p></div>
+    </div>
+    <div class="pg" id="pg-tc-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-tc.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="ps" aria-labelledby="h-ps">
+    <div class="sec-h"><h2 id="h-ps">Pressure sensor</h2><span class="sum">1.2 MPa · OPV tee</span></div>
+    <p class="pg-where" id="pg-ps-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>The sensor (0 to 1.2 MPa, G1/4) and its flat white O-ring, about 11 mm across</li><li>Juun's parts: a 1/8" FFM tee and a 1/4"F to 1/8"M elbow</li><li>Loctite 55 thread cord</li><li>Two spanners</li><li>A little foam, if its readings turn out noisy</li></ul></div>
+      <div><span class="k">What it does</span><p>It tells the PCB the brew pressure, 0 to 12 bar, on J6, so Gaggiuino can profile pressure. It seals on its O-ring, not on its thread. No tap block fits a Silvia, so it goes on a tee.</p></div>
+    </div>
+    <div class="pg" id="pg-ps-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-ps.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="wire" aria-labelledby="h-wire">
+    <div class="sec-h"><h2 id="h-wire">Making the wires</h2><span class="sum">cut · strip · crimp · tape · pull-test</span></div>
+    <p class="pg-where" id="pg-wire-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>18 AWG 200 °C silicone wire for mains and 22 AWG for low voltage, cut from the <a href="%%LINK_CUTLIST%%">cut list</a> (a Silvia harness runs longer than a Gaggia one)</li><li>A wire stripper</li><li>An insulated crimper (red and blue dies) for spades, forks and butt splices</li><li>An open-barrel crimper for the bare boiler spades</li><li>Red and blue 6.3 mm spades, forks for the SSR (a blue one for the two wires on load terminal 1), uninsulated 6.3 mm spades, some sized for two wires (16 to 14 AWG), and red butt splices</li><li>Self-fusing silicone tape, an oil-based marker and your printed <a href="%%LINK_LABELS%%">wire labels</a></li></ul></div>
+      <div><span class="k">Which crimper is which</span><p>An insulated crimper has colored, rounded dies and squashes a nylon sleeve. An open-barrel crimper has small B-shaped dies that roll a bare terminal's tabs over the wire. Most hardware-store crimpers are the insulated kind; the bare spades at the boiler need the open-barrel one.</p></div>
+    </div>
+    <div class="pg" id="pg-wire-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-wire.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="pf" aria-labelledby="h-pf">
+    <div class="sec-h"><h2 id="h-pf">Pump thermal fuse</h2><span class="sum">stays · where fitted</span></div>
+    <p class="pg-where" id="pg-pf-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>AC10 and AC11, sharing one spade sized for two wires, and AC14</li><li>Cable ties</li><li>A multimeter for the check</li></ul></div>
+      <div><span class="k">What it does</span><p>It sits in the pump's neutral, on the pump, and opens if the pump overheats, so the pump stops. It stays in the circuit through the install. If it ever opens for good the pump won't run until it's replaced: it's never bridged or left out.</p></div>
+    </div>
+    <div class="pg" id="pg-pf-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-pf.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="ssr" aria-labelledby="h-ssr">
+    <div class="sec-h"><h2 id="h-ssr">Solid-state relay</h2><span class="sum">40 A · left wall</span></div>
+    <p class="pg-where" id="pg-ssr-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>The SSR: 3 to 32 V DC control, 24 to 480 V AC load, 40 A</li><li>One screw, washers and a nut, and a drill, or a small bracket</li><li>Forks for all four screws: one sized for two wires on load terminal 1</li><li>A screwdriver</li></ul></div>
+      <div><span class="k">What it does</span><p>It switches the element on the board's command, with the board's 5 V side isolated from mains. <a href="how-gaggiuino-works.html#ssr">How Gaggiuino works</a> explains it.</p></div>
+    </div>
+    <div class="pg" id="pg-ssr-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-ssr.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="sw" aria-labelledby="h-sw">
+    <div class="sec-h"><h2 id="h-sw">Switches</h2><span class="sum">brew · steam · hot water · power</span></div>
+    <p class="pg-where" id="pg-sw-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>The low-voltage switch wires (22 AWG) with red spades, and red butt splices if you join the ground chain that way</li><li data-when="!shelly">The power switch's runs: AC1, AC2, AC3, AC8 and AC9, with one blue spade for AC8 and AC9</li><li data-when="shelly">The power switch's runs with the Shelly: AC1 and SH2 (AC2, AC8 and AC9 meet in the neutral splice instead)</li><li data-when="model:E;!shelly">A latching double-pole rocker, in place of the E's push button</li><li data-when="model:E;shelly">With the Shelly, the E's push button can stay if its body says 250 V; if not, a latching double-pole rocker</li></ul></div>
+      <div><span class="k">What changes</span><p>Each switch is two switches side by side (two poles) that flip together, each with a center and an outer spade. Brew, steam and hot water stop switching mains: one pole of each, when on, joins a PCB input to the 5 V ground. <span data-when="!shelly">The power switch keeps mains and breaks both line and neutral.</span><span data-when="shelly">With the Shelly, the power switch still carries mains but only signals the Shelly, whose relay breaks line only.</span></p></div>
+    </div>
+    <div class="pg" id="pg-sw-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-sw.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <h2 class="pg-group" id="more">The screen, accessories and firmware</h2>
+  <p class="pg-gnote">Not wiring, but part of the build. The official guides are written for Gaggias, so their photos show a Gaggia; the Silvia notes come from the Discord thread.</p>
+
+  <section class="block" id="scr" aria-labelledby="h-scr">
+    <div class="sec-h"><h2 id="h-scr">Screen housing</h2><span class="sum">Gen 3, 4.3"</span></div>
+    <p class="pg-where" id="pg-scr-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>The screen, and a cable long enough for your mount (see step 1)</li><li>The printed housing (back, front cover) and a mount</li><li>Heat-shrink for the vent, and Kapton or other high-temperature tape</li><li>For a front mount: steel for the magnets to hold to, or 80 °C double-sided tape</li></ul></div>
+      <div><span class="k">What it does</span><p>It holds the screen where you can reach it and keeps its cable away from sharp edges and mains wiring. The housing is the official one; the mount is the part that differs on a Silvia.</p></div>
+    </div>
+    <div class="pg" id="pg-scr-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-scr.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="tof" aria-labelledby="h-tof">
+    <div class="sec-h"><h2 id="h-tof">ToFnLED</h2><span class="sum">optional · tank level</span></div>
+    <p class="pg-where" id="pg-tof-where"></p>
+    <p class="pg-note" data-when="!tof">Fitting one? <button type="button" class="chip" data-setmachine="tof:yes">Add the ToFnLED to Your Silvia</button> to put its cable on your wiring page and its steps in your runbook.</p>
+    <p class="pg-note" data-when="tof">The ToFnLED is ticked in Your Silvia, so its cable is on your wiring page and its steps are in your runbook.</p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>The ToFnLED board (or a standalone ToF board that runs on 3.3 V)</li><li>A Qwiic cable (JST-SH, 4-pin), 250 mm or more</li><li>A housing, its magnets and something steel for them to hold to (or 80 °C double-sided tape)</li></ul></div>
+      <div><span class="k">What it does</span><p>A time-of-flight sensor measures the distance down to the water, so the screen shows the tank level. It talks to the PCB over I2C on J2.</p></div>
+    </div>
+    <div class="pg" id="pg-tof-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-tof.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="fw" aria-labelledby="h-fw">
+    <div class="sec-h"><h2 id="h-fw">Firmware updates</h2><span class="sum">Gen 3 · PCB v4</span></div>
+    <p class="pg-where" id="pg-fw-where"></p>
+    <div class="pg-note"><p><b>PCB v3.x board repair.</b> Some PCB v3.1, v3 and v2 boards can switch the heater on while a debugger is connected. The official PCB upgrade page has a test and a resistor fix; without it, flash those boards with the machine unplugged. PCB v4 doesn't need it. <a href="https://gaggiuino.github.io/#/guides-upgrade/pcb-upgrade?id=pa15-pulldown-rework">PA15 pull-down rework</a></p></div>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li data-pv="ota">A phone or computer on the machine's Wi-Fi</li><li data-pv="ota">The three files from the official release</li><li data-pv="ota">A screen or headless board enabled for Gen 3 by an official supplier, as the official flashing page requires</li><li data-pv="wired">A computer with STM32CubeProgrammer</li><li data-pv="wired">A WeAct Mini Debugger or an ST-Link, with four jumper wires</li></ul></div>
+      <div><span class="k">What it does</span><p>Updates the core (the STM32 on the PCB) and the screen (its ESP32 and the web UI). On PCB v4 all three go over Wi-Fi; the wire is the fallback for the core, and the only way on PCB v3.1.</p></div>
+    </div>
+    <div class="pg" id="pg-fw-g">
+      <div class="pg-figcol">
+        <div class="pg-vars" role="group" aria-label="How"></div>
+        <figure class="pg-fig">%%INCLUDE:part-fwo.svg.html%%%%INCLUDE:part-fww.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="scl" aria-labelledby="h-scl">
+    <div class="sec-h"><h2 id="h-scl">Hardware scales</h2><span class="sum">optional · weight in the cup</span></div>
+    <p class="pg-where" id="pg-scl-where"></p>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>A Silvia load cell mount (Joscha's "beefy" remix) and two 1 kg load cells, 13 × 13 × 80 mm</li><li>Four M4 × 10 mm countersunk screws, M5 × 10 mm low-profile screws (as many as the mount takes), four 5 × 2 mm magnets, gap-filling super glue</li><li>Two HX711 boards and a 1 kΩ resistor, or a dual-scales board, and an enclosure</li><li>Stripboard, five right-angle header pins, 26 AWG wire, a 5-pin JST-XH and a 5-pin JST-PH</li><li>A 200 to 400 g object and an accurate scale, for calibration</li></ul></div>
+      <div><span class="k">What it does</span><p>Weighs the shot as it runs, through J8. Without them Gaggiuino estimates the weight (predictive scales), which is enough for most.</p></div>
+    </div>
+    <div class="pg" id="pg-scl-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-scl.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="shl" aria-labelledby="h-shl" data-when="shelly">
+    <div class="sec-h"><h2 id="h-shl">Shelly smart relay</h2><span class="sum">add-on · unofficial</span></div>
+    <p class="pg-where" id="pg-shl-where"></p>
+    <div class="pg-note"><p><b>Unofficial, and always live.</b> Nothing about the Shelly is in the Gaggiuino docs. This site's wiring starts from gblur's Silvia V6 E drawing, from his <a href="https://youtu.be/nquiqOzltUo">build video</a>, which shows a Shelly 1. It draws a Shelly 1PM instead, on its own leads from the inlet so the machine's neutral never runs through it. The inlet, the Shelly, the power switch and the wires between them are live whenever the cord is in, even with the machine off. The relay breaks line only, where the stock power switch broke both, so the rest of the machine stays joined to the outlet's neutral, and with a plug that fits either way round that can be line. The app or a schedule can also switch it on at any time. Unplug before you open anything.</p></div>
+    <div class="pg-meta">
+      <div><span class="k">You need</span><ul><li>A Shelly 1PM Gen4, the UL-certified version in North America</li><li>A closed plastic enclosure made for mains wiring, to mount over a hole in the back panel, and a grommet for that hole<span data-when="model:E"> (on an E, the emptied GICAR box is an unofficial second choice)</span></li><li>SH1 to SH4 from the <a href="%%LINK_CUTLIST%%">cut list</a>, two-wire spades for the inlet's L and N tabs, and a BN2 butt splice</li><li>Four 0.75 mm² (18 AWG) insulated ferrules with 6 mm sleeves, and a ferrule crimper</li><li>For a power light: a 5 V indicator LED with a built-in resistor, SH5 and SH6, and four BN1.25 butt splices. With the Shelly the stock power light goes dark; the runbook's "Fit the 5 V power LED" step wires this one</li></ul></div>
+      <div><span class="k">What it does</span><p>Switches the whole machine on and off from the Shelly app, a schedule or the power switch, which now only signals it. It also reports the power the machine draws. The PCB doesn't know it's there: it simply powers up when the Shelly switches on.</p></div>
+    </div>
+    <div class="pg" id="pg-shl-g">
+      <div class="pg-figcol">
+        <figure class="pg-fig">%%INCLUDE:part-shl.svg.html%%
+          <div class="pg-ctl"><button type="button" class="pg-prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pg-pos" aria-live="polite"></span><button type="button" class="pg-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="pg-again" aria-label="Play this step again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+        </figure>
+        <p class="pg-now" aria-hidden="true"></p>
+      </div>
+      <ol class="pg-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="src" aria-labelledby="h-src">
+    <div class="sec-h"><h2 id="h-src">Sources</h2></div>
+    <ul class="pg-src">
+      <li>realNiche's <a href="https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/other_machines/rancilio_silvia">Rancilio Silvia wiring diagram</a> (PCB v3.1/v4.0): every run, the switch poles, and the SSR's terminals.</li>
+      <li>The Gaggiuino Discord's Rancilio Silvia install thread (Talon, Juun and others): the M3 thermocouple, the SSR on the left wall, bare spades and silicone tape at the boiler, blue spades for doubled runs, red butt splices in the ground chain, and Juun's OPV tee parts, as collected on <a href="silvia-specifics.html">Silvia specifics</a> and <a href="discord-notes.html">Discord notes</a>.</li>
+      <li>GaggiMate's <a href="https://docs.gaggimate.eu/docs/installation-silvia/">Silvia installation</a> guide (a different mod project): which clamp hole to use for the thermocouple.</li>
+      <li>Gaggiuino, official docs: <a href="https://gaggiuino.github.io/#/guides-stm32/3pln-custom-wiring">Plug-and-Play/custom wiring</a> (the pressure sensor's flat O-ring and quarter-turn limit, the thermocouple barely finger tight with 180 °C paste), the <a href="https://gaggiuino.github.io/#/guides-stm32/pcb-guide">PCB guide</a> (folding the J4 wires), <a href="https://gaggiuino.github.io/#/learning/wiring-basics">wiring basics</a> (connectors and crimping) and the PCB's floating 5 V side. Docs read October 2026.</li>
+      <li>Gaggiuino, <a href="https://gaggiuino.github.io/#/guides/interface-screen?id=assembly">Interface: Screen</a>, <a href="https://gaggiuino.github.io/#/accessories/tofnled">Accessory: ToFnLED</a>, <a href="https://gaggiuino.github.io/#/guides-stm32/mcu-flashing">MCU Flashing</a>, <a href="https://gaggiuino.github.io/#/guides-upgrade/pcb-upgrade">PCB Upgrade Guide</a>, <a href="https://gaggiuino.github.io/#/accessories/hw-scales">Accessory: Hardware Scales</a> and the <a href="https://gaggiuino.github.io/#/learning/user-manual-gen3">Gen 3 user manual</a>, with their photos (of Gaggias).</li>
+      <li>The Discord Silvia thread, as collected on <a href="silvia-specifics.html">Silvia specifics</a>: screen cable lengths and housings, the ToF on the Silvia's deeper covered tank and how it's mounted, and the Silvia scales mount and parts.</li>
+      <li data-when="model:E;shelly">The GICAR box mount: youngmacaroni on the Gaggiuino Discord, October 2026, unofficial; where the box sits: Auber's <a href="https://www.jetblackespresso.com.au/assets/files/Silvia%20E%20note%20for%20RSPb.pdf">Silvia E note</a> for its PID kit.</li><li data-when="shelly">The Shelly: gblur's Silvia V6 E wiring drawing from his <a href="https://youtu.be/nquiqOzltUo">build video</a> on YouTube, unofficial; Shelly's <a href="https://www.shelly.com/blogs/documentation/shelly-1pm-gen4">1PM Gen4</a> and <a href="https://us.shelly.com/blogs/documentation/shelly-plus-1pm-ul">Plus 1PM UL</a> pages (ratings, terminals, strip lengths, the 40 °C limit, the confined-space warning, and the warning against using its terminals as a bridge) and its <a href="https://www.shelly.com/blogs/documentation/shelly-1pm-gen4-web-interface-guide">web interface guide</a> (input modes, Action on power on, timers). Read October 2026.</li>
+      <li>On this site: the <a href="%%LINK_RUNBOOK%%">runbook</a>, the <a href="%%LINK_WIRING%%">wiring reference</a> and the <a href="%%LINK_CHECKS%%">power-on checks</a>.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+%%INCLUDE:part-guides.js%%
+</script>
