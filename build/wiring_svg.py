@@ -193,7 +193,7 @@ def part_svgs(sh=False, factory=False):
     o.append(spade(132, 700, 24, 9))
     o.append(spade(248, 700, 24, 9))
     o.append(text(190, 730, "element", "tiny"))
-    o.append('<rect x="81" y="564" width="60" height="22" rx="4" class="box"/>')
+    o.append('<rect x="81" y="564" width="60" height="22" rx="4" class="box sfb"/>')  # sfb: the 3D model's safety thermostat follows it
     o.append(f'<circle cx="95" cy="564" r="4" class="term"/><circle cx="127" cy="564" r="4" class="term"/>')
     o.append(text(111, 579, "165 °C", "tiny"))
     o.append(text(118, 606, "safety thermostat", "tiny"))

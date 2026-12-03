@@ -322,6 +322,11 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
   .runs-t td.len small{display:inline;margin-left:6px}
 }
 %%INCLUDE:change-player.css%%
+%%INCLUDE:wiring-3d.css%%
+/* the 3D model: the drawing's own scroll hints don't apply to it */
+.mstage{position:relative}
+body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
+.mdim .mseg2[hidden]{display:none}
 </style>
 
 <div class="wrap">
@@ -332,10 +337,10 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
       <span class="rivet" aria-hidden="true"></span>
     </div>
     <h1>Silvia Wiring Reference</h1>
-    <p class="lede">Every run in the custom harness, with its ID, ends, wire and starting length. The IDs match the printed wire labels. Tap a wire, a tag or a row to see that run on its own, tap a part to see every run that lands on it, tap a socket on the PCB (J7, say) to see every wire it connects to, or step through the runs with the arrows.</p>
+    <p class="lede">Every run in the custom harness, with its ID, ends, wire and starting length. The IDs match the printed wire labels. Tap a wire, a tag or a row to see that run on its own, tap a part to see every run that lands on it, tap a socket on the PCB (J7, say) to see every wire it connects to, or step through the runs with the arrows. Switch to the 3D model to see the same runs on a simplified model of the Silvia, roughly where each part sits.</p>
     <div class="warn" role="note">
       <strong>Cross-check, not a validated schematic</strong>
-      <p>There is no official Silvia schematic. This is redrawn from realNiche's community diagram (PCB v3.1/v4.0) with lengths from Talon's harness and the older RS diagram. Check each run against <a href="https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/rancilio_silvia" target="_blank" rel="noopener">realNiche's original</a> before you crimp, and pass the <a href="%%LINK_CHECKS%%" target="_blank" rel="noopener">power-on checks</a> before the machine is plugged in.</p>
+      <p>There is no official Silvia schematic. This is redrawn from realNiche's community diagram (PCB v3.1/v4.0) with lengths from Talon's harness and the older RS diagram. Check each run against <a href="https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/other_machines/rancilio_silvia" target="_blank" rel="noopener">realNiche's original</a> before you crimp, and pass the <a href="%%LINK_CHECKS%%" target="_blank" rel="noopener">power-on checks</a> before the machine is plugged in.</p>
       <p data-when="shelly">The Shelly runs (SH1 to SH6) and the neutral splice aren't on realNiche's diagram, and nothing about the Shelly is in the official docs. They start from gblur's Silvia V6 E drawing from his <a href="https://youtu.be/nquiqOzltUo" target="_blank" rel="noopener">build video</a>, which shows a Shelly 1 with the inlet's line on both its L and I terminals and his neutral straight from the inlet. This site draws the 1PM, which joins L to its relay inside, on its own leads from the inlet, so the machine's neutral never runs through it and nothing uses its terminals as a bridge, which Shelly's docs warn against. The two-wire inlet spades and the neutral splice are this site's own. The power LED (SH5 and SH6) follows gblur's drawing too: a 5 V LED on the screen's 5 V line, so the machine keeps a power light. His LED takes its ground from the switch ground chain; this site splices it into the screen cable's GND wire beside the 5 V splice, which is the same PCB ground. Runs tagged <i>changed for the Shelly</i> differ from realNiche's diagram. gblur's drawing shows a 230 V solenoid, so it's likely of a 230 V machine; this site uses the same runs at 120 V too. The <a href="%%LINK_GUIDES%%#shl" target="_blank" rel="noopener">Shelly guide</a> covers the part, where it goes and how to set it up.</p>
     </div>
   </header>
@@ -362,7 +367,7 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
   <div class="mpick" id="mpick"><label for="m-wire" id="m-wire-l">Wire, in install order</label><select id="m-wire"></select></div>
   <p class="msel" id="msel" aria-live="polite"></p>
 
-  <figure id="fig">
+  <figure id="fig" class="mapsec">
     <div class="mcmp" id="mcmp" hidden>
       <div class="mseg2" role="group" aria-label="Which wiring to show for this wire"><button type="button" data-cmpv="box" aria-pressed="true">Out of the box</button><button type="button" data-cmpv="after" aria-pressed="false">After the install</button></div>
       <button type="button" class="mbtn" id="cmp-play">Play this change</button>
@@ -370,8 +375,10 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
       <button type="button" class="mbtn" id="cmp-close">Back to Out of the box</button>
     </div>
     <p class="ma-cap" id="ma-cap" aria-live="polite" hidden></p>
-    <div class="mseg2 mzoom" id="mzoom" role="group" aria-label="Drawing size"><button type="button" data-mzoom="close" aria-pressed="true">Close up</button><button type="button" data-mzoom="whole" aria-pressed="false">Whole drawing</button></div><div class="scroll" id="scroll">%%SVG%%</div><template id="svg-sh">%%SVG_SH%%</template>
+    <div class="mdim" id="mdim"><div class="mseg2" id="m3sw" role="group" aria-label="Flat drawing or 3D model"><button type="button" data-m3d="0" aria-pressed="true">2D drawing</button><button type="button" data-m3d="1" aria-pressed="false">3D model</button></div><div class="mseg2 mzoom" id="mzoom" role="group" aria-label="Drawing size"><button type="button" data-mzoom="close" aria-pressed="true">Close up</button><button type="button" data-mzoom="whole" aria-pressed="false">Whole drawing</button></div><span class="m3note" id="m3note" role="status"></span></div>
+    <div class="mstage"><div class="scroll mscroll" id="scroll">%%SVG%%</div><div class="m3d" id="m3d" hidden></div></div><template id="svg-sh">%%SVG_SH%%</template>
 %%INCLUDE:change-player.html%%
+    <p class="m3hint" id="m3hint" hidden>Drag to turn the model. Drag with two fingers, or with the right mouse button, to move it. Pinch or scroll to zoom (with a mouse, click the model first). Tap a wire, a part or a J socket, the same as on the drawing; every button above works on the model too. With a keyboard, the arrow keys turn it and + and − zoom.</p>
     <div class="legend" id="mlegend" aria-label="Legend">
       <span><i class="lg-L"></i>Line, incl. PCB pump and valve outputs</span>
       <span><i class="lg-H"></i>Heater line after the SSR</span>
@@ -382,6 +389,7 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
       <span><i class="lg-S"></i>SSR control and sensors</span>
     </div>
     <figcaption id="mfigcap">Thick lines carry mains, thin lines are low voltage. Where two wires meet at one spade, both go into a single spade sized for two wires. The switch order and which side each pole sits on are drawn for clarity; match each switch by function and each pole by what’s wired to it. The pressure sensor is drawn on its tee, which goes at the OPV; some builds use the 3-way valve's bottom port instead, and both work.<span data-when="shelly"> The Shelly's place on the drawing is only schematic: it goes where it stays under 40 °C, as the Shelly guide shows.</span></figcaption>
+    <p class="fine m3cap" id="m3cap" hidden>The 3D model is a simplified picture of the inside of a Silvia with the top cover off: plain shapes, placed roughly where each part sits, not to scale. Each wire joins the same two terminals as on the 2D drawing, routed tidily between them; the wires in your machine take their own paths, and where the loom runs is this site's choice, after Talon's rules: mains high, low voltage to the PCB on the right. Wires keep the colors they have on the 2D drawing, thick for mains and thinner for low voltage. The tank, the drip tray, the group, the steam pipe and the OPV show faintly, for bearings. Rancilio publishes exploded parts diagrams of the Silvia but no layout drawing. Where the boiler, the switches, the thermostats, the 3-way valve, the pump and the tank sit comes from those diagrams, in its Silvia M spare parts catalogue, and from the photos in GaggiMate's Silvia install guide (a community project's, of a V6 E). The SSR on the left wall and the PCB on the right follow Talon's build; yours may sit elsewhere. Which spade is which on each switch, the lamp, the element, the safety thermostat, the 3-way valve and the pump, the boiler's earth tab, the sockets on the PCB's face, and where the inlet, the screen and the Shelly's enclosure sit are placed for clarity, not from a photo. The thermocouple is drawn in the left-most clamp hole, one of the two GaggiMate's guide suggests. Switches are seen from behind, with the same two rows as on the drawing. Go by the markings and by what's wired to each spade on your machine, never by where a spade sits in the model. Use the model to find your way around; for what connects to what, the 2D drawing and realNiche's diagram are the reference. It shows where things are, not what is live: unplug the machine before you open it or touch a wire.</p>
   </figure>
 
   <div class="detail empty" id="detail" aria-live="polite"></div>
@@ -755,6 +763,7 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     nhw=false;flow=false;sel=(sel===id&&!keep)?null:id;selPart=null;selSet=null;
     paint();
     if(sel&&scroll){
+      d3Frame();
       var g=svg.querySelector('.run[data-run="'+sel+'"]');
       $('fig').scrollIntoView({behavior:'smooth',block:'start'});
       if(g&&g.getBBox){
@@ -763,6 +772,7 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     }
   }
   function centerOn(el){
+    if(d3&&D3){d3Frame();return}
     if(!el||!el.getBBox)return;
     try{var bb=el.getBBox(),sc=$('scroll'),ratio=svg.clientWidth/1240;if(sc.scrollWidth>sc.clientWidth+2)sc.scrollTo({left:Math.max(0,(bb.x+bb.width/2)*ratio-sc.clientWidth/2),behavior:'smooth'})}catch(e){}
   }
@@ -788,14 +798,14 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     if(!whole&&svg&&sel)centerOn(svg.querySelector('.run[data-run="'+sel+'"]'))});
   $('m-stw').addEventListener('click',function(){stw=!stw;nhw=false;flow=false;
     if(stw&&view!=='box')setView('box');else if(view==='box'){fsel=null;facPaint();viewUI()}
-    var sc=$('scroll');if(stw&&!whole&&sc.scrollWidth>sc.clientWidth+2){var z=document.querySelector('[data-mzoom="whole"]');if(z)z.click()}});
+    var sc=$('scroll');if(stw&&!d3&&!whole&&sc.scrollWidth>sc.clientWidth+2){var z=document.querySelector('[data-mzoom="whole"]');if(z)z.click()}});
   $('m-nhw').addEventListener('click',function(){nhw=!nhw;stw=false;flow=false;sel=null;selPart=null;selSet=null;layer='all';if(nhw&&(view||'mine')!=='mine')setView('mine');else{paint();viewUI()}
-    var sc=$('scroll');if(nhw&&!whole&&sc.scrollWidth>sc.clientWidth+2){var z=document.querySelector('[data-mzoom="whole"]');if(z)z.click()}});
+    var sc=$('scroll');if(nhw&&!d3&&!whole&&sc.scrollWidth>sc.clientWidth+2){var z=document.querySelector('[data-mzoom="whole"]');if(z)z.click()}});
   $('m-flow').addEventListener('click',function(){flow=!flowOn();nhw=false;stw=false;sel=null;selPart=null;selSet=null;fsel=null;layer='all';repaint();if(view==='box'&&flow)viewUI();
-    var sc=$('scroll');if(flow&&!whole&&sc.scrollWidth>sc.clientWidth+2){var z=document.querySelector('[data-mzoom="whole"]');if(z)z.click()}});
+    var sc=$('scroll');if(flow&&!d3&&!whole&&sc.scrollWidth>sc.clientWidth+2){var z=document.querySelector('[data-mzoom="whole"]');if(z)z.click()}});
   $('mflow').addEventListener('click',function(e){var b=e.target.closest('[data-mfm]');if(b){fmode=b.getAttribute('data-mfm');repaint()}});
   $('m-wire').addEventListener('change',function(){var id=this.value;
-    if(view==='box'){fsel=id?{t:'run',id:id}:null;facPaint();return}
+    if(view==='box'){fsel=id?{t:'run',id:id}:null;facPaint();d3Frame();return}
     if(id)pick(id,false,true);else{sel=null;paint()}
     if(id)centerOn(svg.querySelector('.run[data-run="'+id+'"]'))});
   $('m-prev').addEventListener('click',function(){step(-1)});
@@ -805,8 +815,8 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
   $('detail').addEventListener('click',function(e){
     if(e.target.closest('[data-mflow]')){flow=false;repaint();return}
     var ms=e.target.closest('[data-mstep]');if(ms){step(+ms.getAttribute('data-mstep'));return}
-    var mbx=e.target.closest('[data-mbox]');if(mbx){var bid=mbx.getAttribute('data-mbox');stw=false;nhw=false;setView('box');fsel={t:'run',id:bid};facPaint();return}
-    if(view==='box'){if(e.target.id==='fclear'){fsel=null;facPaint();return}if(e.target.closest('[data-mstw]')){stw=false;fsel=null;facPaint();viewUI();return}var fp=e.target.closest('[data-fpart]');if(fp){fsel={t:'part',id:fp.getAttribute('data-fpart')};facPaint();return}var fr=e.target.closest('[data-frun]');if(fr){fsel={t:'run',id:fr.getAttribute('data-frun')};facPaint()}return}
+    var mbx=e.target.closest('[data-mbox]');if(mbx){var bid=mbx.getAttribute('data-mbox');stw=false;nhw=false;setView('box');fsel={t:'run',id:bid};facPaint();d3Frame();return}
+    if(view==='box'){if(e.target.id==='fclear'){fsel=null;facPaint();return}if(e.target.closest('[data-mstw]')){stw=false;fsel=null;facPaint();viewUI();return}var fp=e.target.closest('[data-fpart]');if(fp){fsel={t:'part',id:fp.getAttribute('data-fpart')};facPaint();d3Frame();return}var fr=e.target.closest('[data-frun]');if(fr){fsel={t:'run',id:fr.getAttribute('data-frun')};facPaint();d3Frame()}return}
     if(e.target.id==='clear'){sel=null;selPart=null;selSet=null;paint();return}
     if(e.target.closest('[data-mnhw]')){nhw=false;sel=null;selPart=null;selSet=null;paint();return}
     var mpn=e.target.closest('[data-mpart]');if(mpn){selPart=mpn.getAttribute('data-mpart');sel=null;selSet=null;paint();return}
@@ -1047,6 +1057,7 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     t+=RM?.6:1.9;b.step(s5,t,'Your harness');
     ChangePlayer.start(b,t,{replay:play,done:function(){setView('mine')}});
     viewUI();
+    if(d3&&D3){D3.sync();D3.view.view('whole')}
   }
   function related(fid){
     var R=FAC.rel[SH?1:0][fid],out=[];if(!R)return out;
@@ -1097,7 +1108,8 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     ChangePlayer.start(b,t,{paused:at!=='play',at:at==='after'?t:0,noDone:true,replay:function(){ChangePlayer.seek(0,true);ChangePlayer.play()},onState:cmpUI});
     if(at==='play')ChangePlayer.play();
     cmpUI();viewUI();
-    var sc=$('scroll');if(sc.scrollWidth>sc.clientWidth+2)try{var bb=S.fw[fid].getBBox(),ratio=S.st.clientWidth/1240;sc.scrollLeft=Math.max(0,(bb.x+bb.width/2)*ratio-sc.clientWidth/2)}catch(e){}
+    var sc=$('scroll');if(d3&&D3){D3.sync();D3.view.frameKeys(['F:'+fid].concat(rel.map(function(id){return 'T:'+id})))}
+    else if(sc.scrollWidth>sc.clientWidth+2)try{var bb=S.fw[fid].getBBox(),ratio=S.st.clientWidth/1240;sc.scrollLeft=Math.max(0,(bb.x+bb.width/2)*ratio-sc.clientWidth/2)}catch(e){}
     var d=$('detail');d.className='detail';d.style.borderLeftColor=SYSCOLOR[r.sys]||'var(--accent)';
     d.innerHTML='<div class="d-head"><span class="d-id">'+esc(fid)+'</span><span class="d-route">'+esc(r.frm)+' → '+esc(r.to)+'</span></div>'+
       '<div class="d-grid"><div><span class="k">Out of the box</span><span><span class="swc" style="background:'+(COLHEX[r.color]||'var(--muted)')+'"></span>'+esc(CNAME[r.color]||r.color)+', '+esc(lc1(FSYS[r.sys]||r.sys))+(r.what?'. '+esc(r.what):'')+'</span></div></div>'+afterHtml(fid);
@@ -1111,7 +1123,7 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     $('cmp-id').textContent=cmp+' · '+(i+1)+' of '+ids.length;$('mcmp').hidden=false;
   }
   function cmpStep(n){var ids=Object.keys(FAC.runs),i=ids.indexOf(cmp);compare(ids[(i+n+ids.length)%ids.length],ChangePlayer.time()>=ChangePlayer.end()-1e-3?'after':'box')}
-  function closeCmp(){var id=cmp;stopAnim();view='box';$('scroll').innerHTML=FAC.svg;svg=$('scroll').querySelector('.dia');fsel=id?{t:'run',id:id}:null;facPaint();viewUI()}
+  function closeCmp(){var id=cmp;stopAnim();view='box';$('scroll').innerHTML=FAC.svg;svg=$('scroll').querySelector('.dia');fsel=id?{t:'run',id:id}:null;facPaint();viewUI();d3Frame()}
   $('mview').addEventListener('click',function(e){var b=e.target.closest('[data-mview]');if(b){var w=b.getAttribute('data-mview');if(w==='mine')stw=false;else nhw=false;setView(w);if(w===view&&w==='box'){facPaint();viewUI()}return}if(e.target.closest('#m-play'))play()});
   ChangePlayer.wire();
   $('mcmp').addEventListener('click',function(e){
@@ -1126,8 +1138,54 @@ a[href="#"]{pointer-events:none;color:var(--muted);text-decoration:none}
     var c=e.target.closest('[data-mcmp]');if(c){compare(c.getAttribute('data-mcmp'),'play');$('fig').scrollIntoView({behavior:'smooth',block:'start'});return}
     var gx=e.target.closest('[data-mgo]');if(gx){var rid=gx.getAttribute('data-mgo');setView('mine');pick(rid,true,true);return}
   });
+
+  /* ---------- 3D ----------
+     The same drawing on a simplified model of the Silvia (wiring_3d.py). The viewer (wiring-3d.js, the same file as
+     the Gaggia site's), the three.js bundle and the model are fetched the first time 3D is picked. The drawing stays
+     in the page, out of sight; the model mirrors whatever it shows and hands a tap back to it as a click, so every
+     control works the same in both. The claude.ai copy of this page has no 3d/ folder beside it, so no 3D switch. */
+  var d3=false,D3=null,d3busy=false,D3V='%%V3D%%',PK3='silvia-wiring-3d-v1';
+  try{d3=!!D3V&&localStorage.getItem(PK3)==='1'}catch(e){}
+  function d3Save(){try{localStorage.setItem(PK3,d3?'1':'0')}catch(e){}}
+  function d3Frame(){if(d3&&D3&&!D3.picking())D3.frame()}
+  function d3Msg(t){var h=$('m3d'),m=h.querySelector('.m3-msg');if(!t){if(m)m.remove();return}if(!m){m=document.createElement('p');m.className='m3-msg';h.appendChild(m)}m.textContent=t}
+  function d3UI(){
+    var on=d3&&(!!D3||d3busy);
+    document.querySelector('.mstage').classList.toggle('is3d',on);$('fig').classList.toggle('is3d',on);document.body.classList.toggle('is3d',on);
+    $('m3d').hidden=!on;$('scroll').inert=on;$('m3hint').hidden=!on;$('m3cap').hidden=!on;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-m3d]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-m3d')==='1')===d3))});
+  }
+  function d3Load(cb){
+    if(window.W3D&&window.WM3D){cb(true);return}
+    var fs=['three-bundle.min.js','wiring-3d-data.js','wiring-3d.js'],i=0;
+    (function next(){
+      if(i>=fs.length){cb(!!(window.W3D&&window.WM3D));return}
+      var sc=document.createElement('script');sc.src='3d/'+fs[i++]+'?v='+D3V;sc.onload=next;sc.onerror=function(){cb(false)};document.head.appendChild(sc);
+    })();
+  }
+  function d3Set(on,quiet){
+    d3=!!on&&!!D3V;if(!quiet)d3Save();
+    $('m3note').textContent='';
+    if(!d3){if(D3)D3.show(false);d3UI();return}
+    if(D3){d3UI();D3.show(true);return}
+    if(d3busy)return;
+    d3busy=true;d3UI();d3Msg('Loading the 3D model…');
+    d3Load(function(ok){
+      d3busy=false;d3Msg('');
+      if(!d3){d3UI();return}
+      if(ok)D3=W3D.attach({scroll:$('scroll'),host:$('m3d'),data:window.WM3D,key:function(){return SH?'h-sh':'h'},brass:function(){return true}});
+      if(!D3){d3=false;d3Save();d3UI();$('m3note').textContent=ok?'This browser can\'t draw the 3D model (WebGL is off or missing), so the 2D drawing is showing.':'The 3D model didn\'t load. Check your connection, then pick 3D model again.';return}
+      d3UI();D3.show(true);
+      /* a pick made while the model was loading (a link from another page): bring it into view */
+      if(sel||selPart||selSet||fsel)D3.frame();
+    });
+  }
+  $('m3sw').hidden=!D3V;
+  $('mdim').addEventListener('click',function(e){var b=e.target.closest('[data-m3d]');if(b)d3Set(b.getAttribute('data-m3d')==='1')});
+
   viewUI();
   paint();
   applyHash();
+  if(d3)d3Set(true,true);
 })();
 </script>

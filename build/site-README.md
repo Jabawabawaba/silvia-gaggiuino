@@ -23,7 +23,7 @@ Gaggiuino is documented for the Gaggia Classic. The Silvia works, but there is n
 | `test-yourself.html` | Before opening the machine | Questions on everything on the site, matched to your Silvia, each linked to where to review it; clear every topic, then pass a final exam for a certificate that you're ready to start the modifications |
 | `runbook.html` | Install day | Eight phases of tickable steps, each written out step by step, with drawings, diagrams, official photos inline, a power badge on every step and notes, and a stop point before first power-on; prints as one checklist |
 | `part-guides.html` | Install day | The M3 thermocouple, the pressure sensor on its OPV tee, making the wires, the SSR and the switches, each drawn step by step |
-| `wiring.html` | Install day | realNiche's diagram redrawn with an ID per run, ends, gauge, connectors and lengths; tap to isolate a run |
+| `wiring.html` | Install day | realNiche's diagram redrawn with an ID per run, ends, gauge, connectors and lengths; tap to isolate a run, on the drawing or on a 3D model of the machine |
 | `cut-list.html` | Install day | Wire to buy by gauge and color, connectors to crimp, and every run to cut, with adjustable extra length and the wire guide's drawing of each crimp |
 | `wire-labels.html` | Install day | Printable flag labels per run end, PDF for Letter or A4, with a drawing of how they go on |
 | `power-on-checks.html` | Before plugging in | %%NCHECKS%% unplugged multimeter and visual checks that mark themselves pass or fail, with diagrams of the cord, the meter, the PCB plugs, the SSR and the pull test; prints with blanks for readings |
@@ -47,7 +47,7 @@ This conversion involves mains voltage. Work only with the cord out of the wall 
 
 ## Known gaps
 
-- There is no validated Silvia schematic. `wiring.html` is a redraw of realNiche's community diagram; check each run against [his original](https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/rancilio_silvia).
+- There is no validated Silvia schematic. `wiring.html` is a redraw of realNiche's community diagram; check each run against [his original](https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/other_machines/rancilio_silvia).
 - Harness lengths come from Talon's harness and an older untested diagram. Cut long, trim.
 - Also still open on Discord: the screen cable length for a funnel mount, which power switch Silvia E builders fit (and whether anything else on the E needs bypassing), and whether a stock OPV needs raising. The home page keeps the current list.
 - The Learn pages describe the heating and pump control from the public Gen 2 firmware, because Gen 3's source isn't published; Gen 3 uses the same settings. The PCB details come from the work-in-progress PCB v4 schematic. The stock circuit is redrawn from GaggiMate's diagram of the Silvia harness.
@@ -56,7 +56,7 @@ If you have a finished build, your lengths, photos and corrections are exactly w
 
 ## Rebuilding the pages
 
-`build/` holds the generators. `runs.py` is the single source of truth for the harness runs; `wiring.html`, `wire-labels.html` and `cut-list.html` are generated from it. The site-only pages (home, which Silvia, cut list, troubleshooting, the Learn pages and the glossary) are templates in `build/` that share `base.css`; the scroll animation on `conversion.html` is `story.tpl.html`, and `img/` holds the still the home page uses for it. The Learn pages pull their parts from `learn-*.html`, `learn-*.css` and `learn-*.js`, and the glossary entries live in `gen_glossary.py`. `machine.js` is the "Your Silvia" picker, inlined into every page. The Shelly add-on's changes to the harness are a change list in `runs.py` (`runs_for(True)` applies it), `wiring_svg.py` draws both versions, and `gen_part_shelly.py` draws the Shelly guide.
+`build/` holds the generators. `runs.py` is the single source of truth for the harness runs; `wiring.html`, `wire-labels.html` and `cut-list.html` are generated from it. The site-only pages (home, which Silvia, cut list, troubleshooting, the Learn pages and the glossary) are templates in `build/` that share `base.css`; the scroll animation on `conversion.html` is `story.tpl.html`, and `img/` holds the still the home page uses for it. The Learn pages pull their parts from `learn-*.html`, `learn-*.css` and `learn-*.js`, and the glossary entries live in `gen_glossary.py`. `machine.js` is the "Your Silvia" picker, inlined into every page. The Shelly add-on's changes to the harness are a change list in `runs.py` (`runs_for(True)` applies it), `wiring_svg.py` draws both versions, and `gen_part_shelly.py` draws the Shelly guide. The wiring page's 3D view comes from `python3 wiring_3d.py` (it writes `wiring-3d.json`: a simplified model of the Silvia, with every run routed between the same two terminals the drawing gives it); run it after changing `runs.py`, `factory-data.json` or the drawings, and `site.py` stops if the model and the drawings disagree. `wiring-3d.js` is the 3D viewer, the same file as the Gaggia site's, and `vendor/three-bundle.min.js` the part of three.js it uses (MIT license, bundled from `vendor/three-bundle.entry.js` with esbuild); `site.py` puts them in `3d/`, and the page fetches them only when a reader picks the 3D model.
 
 ```
 cd build
