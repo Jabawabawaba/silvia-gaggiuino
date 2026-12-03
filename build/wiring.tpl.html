@@ -465,6 +465,8 @@ body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
   /* the ToFnLED is an extra in Your Silvia: its cable (OP2) is listed only once it's ticked */
   function tofOn(){var m=window.SilviaMachine;return !!(m&&m.tof&&m.tof())}
   var TF=false;
+  /* take the ToFnLED's cable, tag and box off a drawing until it's ticked */
+  function stripTof(root){if(!root||tofOn())return;Array.prototype.forEach.call(root.querySelectorAll('[data-run="OP2"],.phit[data-part="tof"],.ap[data-ap="tof"]'),function(x){x.remove()})}
   var SYS=%%SYS%%;
   var CONN=%%CONN%%;
   var LAYERS=[['all','All',null],['line','Line and heater','var(--w-l)'],['N','Neutral','var(--w-n)'],['E','Earth','var(--w-e)'],['lv','Low voltage','var(--w-lv)'],['opt','Optional','var(--w-opt)']];
@@ -537,7 +539,7 @@ body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
     var sc=$('scroll'),t=$('svg-sh');
     if(!VAR[0].svg){VAR[0].svg=sc.innerHTML;VAR[1].svg=t?t.innerHTML:VAR[0].svg}
     if(SH||sc.innerHTML!==VAR[0].svg)sc.innerHTML=VAR[SH?1:0].svg;
-    svg=sc.querySelector('.dia');
+    svg=sc.querySelector('.dia');stripTof(svg);
     TF=tofOn();RUNS=VAR[SH?1:0].runs.filter(function(r){return TF||r.id!=='OP2'});byId={};RUNS.forEach(function(r){byId[r.id]=r});
     PARTN={};Array.prototype.forEach.call(svg.querySelectorAll('.phit'),function(r){PARTN[r.getAttribute('data-part')]=r.textContent});
     ENDS={};Array.prototype.forEach.call(svg.querySelectorAll('.run'),function(g){ENDS[g.getAttribute('data-run')]=[g.getAttribute('data-a'),g.getAttribute('data-b')]});
@@ -957,7 +959,7 @@ body.is3d #hint,body.is3d .mstage .swipe-hint{display:none!important}
   function colOf(g){return SYSCOLOR[(/ s-([A-Z]+)/.exec(' '+g.getAttribute('class'))||[])[1]]||'var(--accent)'}
   function parseSvg(str){var d=document.createElement('div');d.innerHTML=str;return d.querySelector('svg')}
   function stage(label){
-    var fs=parseSvg(FAC.svg),ts=parseSvg(VAR[SH?1:0].svg);
+    var fs=parseSvg(FAC.svg),ts=parseSvg(VAR[SH?1:0].svg);stripTof(ts);
     var st=mk('svg',{viewBox:'0 0 1240 860','class':'dia stage',role:'img','aria-label':label});
     var defs=mk('defs',{},st),fl=mk('filter',{id:'ma-glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);mk('feGaussianBlur',{stdDeviation:'3.2'},fl);
     var gTP=mk('g',{'class':'st-tp'},st),gFP=mk('g',{'class':'st-fp'},st),gFW=mk('g',{'class':'st-fw'},st),gTW=mk('g',{'class':'st-tw'},st),gTG=mk('g',{'class':'st-tg'},st),gFX=mk('g',{'class':'st-fx'},st);

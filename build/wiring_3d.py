@@ -301,6 +301,9 @@ def build():
             w, h = (abs(du) * (n - 1) + 6, 6) if du else (6, abs(dv) * (n - 1) + 6)
             pcb.append(box((face - 2.5, qy + cv, qz + cu), (5, h, w), "cream", j=J))
         m.jsock[J] = V(face - (9 if mains else 6), qy + cv, qz + cu)
+        if J == "J2":
+            # the optional ToFnLED's Qwiic cable, one plug (the socket is on the back of the board)
+            m.t("J2", (face - 5, qy + cv, qz + cu), NX, "pcb", "J2, on the back", ("LR",), lead=8)
         if J in ("J8", "J2"):
             continue   # the scales and ToF sockets: optional, not wired on this drawing, so no pin names
         for i, pn in enumerate(pins):
@@ -314,6 +317,10 @@ def build():
     m.part("psens", "Pressure sensor and tee", [cyl((sx, 250, sz), 6, 14, "brass"), cyl((sx, 228, sz), 10, 26, "steel"), cyl((sx, 210, sz), 6, 10, "black")],
            lp=(sx + 16, 236, sz), short="Pressure sensor")
     m.t("psens", (sx, 205, sz), NY, "psens", "", ("PSN",), lead=8)
+    # ----- the optional ToFnLED, under the tank lid at the back right; its cable comes up the right wall
+    tfp = (64.0, 326.0, -80.0)
+    m.part("tof", "ToFnLED (optional)", [box(tfp, (30, 6, 22), "black")], lp=(tfp[0], tfp[1] + 12, tfp[2]), short="ToFnLED")
+    m.t("tof", (tfp[0] + 15, tfp[1], tfp[2]), X, "tof", "", ("TKR",), lead=8)
     # ----- the screen, on the top at the front (where it sits depends on the mount); its cable goes in at the top
     m.part("screen", "4.3 in screen", [box((40, 375, 132), (112, 72, 14), "black"), box((40, 375, 139.4), (96, 58, .8), "screen")],
            lp=(40, 422, 132), short="Screen")
@@ -346,7 +353,7 @@ def build():
     n("LC", (-36, 128, 14)); n("LR", (66, 126, 24))
     n("RWT", (104, 290, 92)); n("RWB", (104, 168, 40))
     n("RS", (0, 116, -36)); n("PU", (px, 88, pz + 6)); n("IN", (ix, 76, ZB + 30)); n("EN", (ex2, ey2 + 8, ZB + 12))
-    n("PSN", (sx + 10, 190, sz - 8)); n("SC", (88, 330, 112))
+    n("PSN", (sx + 10, 190, sz - 8)); n("SC", (88, 330, 112)); n("TKR", (100, 310, -60))
     e = m.edge
     e("FL", "FC"); e("FC", "FR")
     e("FL", "LWT", "L"); e("LWT", "LWB", "L"); e("LWB", "LC", "L"); e("BT", "LWT", "L"); e("BT", "FL"); e("BT", "FC")
@@ -354,7 +361,7 @@ def build():
     e("LC", "LR"); e("LC", "RS"); e("LR", "RS"); e("RS", "PU"); e("RS", "IN"); e("PU", "IN"); e("IN", "EN"); e("RS", "EN")
     e("LR", "RWB", "R"); e("RWB", "RWT", "R"); e("RWT", "FR", "R"); e("RWT", "SC"); e("SC", "FR")
     e("PSN", "LR"); e("PSN", "LC"); e("PSN", "RWB")
-    e("BT", "RWT", "R")
+    e("BT", "RWT", "R"); e("RWB", "TKR", "R")
     # ----- camera spots
     m.areas = {
         "whole": {"n": "Whole machine", "c": V(0, 176, 0), "r": 232, "dir": V(-.55, .55, .8)},
@@ -381,7 +388,7 @@ END_RULES = [
     (r"^Solenoid, N", "sol:N"), (r"^Solenoid, coil", "sol:coil"), (r"^Solenoid ground", "sol:gnd"),
     (r"^PCB J10", "J10:N"), (r"^PCB J11", "J11:L"), (r"^PCB J12", "J12:P"), (r"^PCB J13", "J13:3"),
     (r"^PCB J7 GND", "J7:GND"), (r"^PCB J7 S", "J7:S"), (r"^PCB J7 B", "J7:B"), (r"^PCB J5 B15", "J5:B15"),
-    (r"^PCB J9 R1", "J9:R1"), (r"^PCB J9 GND", "J9:GND"), (r"^PCB J6", "J6"), (r"^PCB J4", "J4"), (r"^PCB J1\b", "J1"),
+    (r"^PCB J2", "J2"), (r"^ToF sensor", "tof"), (r"^PCB J9 R1", "J9:R1"), (r"^PCB J9 GND", "J9:GND"), (r"^PCB J6", "J6"), (r"^PCB J4", "J4"), (r"^PCB J1\b", "J1"),
     (r"^Pressure transducer", "psens"), (r"^Thermocouple", "tc"), (r"^4\.3 in Gen 3\.5 screen", "scr"),
     (r"^(Steam|Brew|Hot water) switch, ground pole center", "{sw}:Nin"), (r"^(Steam|Brew|Hot water) switch, ground pole outer", "{sw}:Nout"),
     (r"^Shelly, ([A-Z]+) terminal", "sh:{1}"), (r"^BN2 neutral splice", "nsp:{side}"),
@@ -419,7 +426,7 @@ HARN2D = {
     "J9:GND": (930, 398), "J9:R1": (930, 416), "J6": (930, 484), "J4": (930, 543),
     "J13:3": (930, 730), "J12:P": (930, 752), "J11:L": (930, 774), "J10:N": (930, 796),
     "sh:O": (680, 360), "sh:SW": (720, 330), "sh:L": (700, 420), "sh:N": (750, 420),
-    "nsp:a": (786, 166), "nsp:b": (786, 134), "pled:+": (946, 68), "pled:-": (946, 152), "s5v": (1070, 202), "sgnd": (1010, 202),
+    "J2": (1194, 597), "tof": (1220, 560), "nsp:a": (786, 166), "nsp:b": (786, 134), "pled:+": (946, 68), "pled:-": (946, 152), "s5v": (1070, 202), "sgnd": (1010, 202),
 }
 for _p, _x in (("hw", 100), ("brew", 260), ("steam", 420)):
     HARN2D.update({_p + ":Nin": (_x - 27, 75), _p + ":Nout": (_x - 27, 115), _p + ":Lin": (_x + 27, 75), _p + ":Lout": (_x + 27, 115)})

@@ -42,6 +42,9 @@ PATHS = {
     "LV9": ["M830,560 V466 H930", "M845,560 V484 H930", "M860,560 V502 H930"],
     "LV10": ["M210,584 V512 H912 V534 H930", "M220,584 V520 H904 V552 H930"],
     "LV11": ["M1010,232 V172", "M1030,232 V172", "M1050,232 V172", "M1070,232 V172"],
+    # optional: the ToFnLED's Qwiic cable from J2 (on the back of the PCB) out to the board, drawn in the right margin.
+    # The wiring page leaves it out until the ToFnLED is ticked in Your Silvia.
+    "OP2": "M1194,597 H1220 V560",
 }
 
 # with the Shelly: AC3 goes, AC2 ends at the splice and AC8/AC9 start there, and the Shelly's own runs. AC1 and AC2
@@ -69,7 +72,7 @@ TAGS = {
     "G1": (500, 760), "G2": (386, 532),
     "LV1": (480, 180), "LV2": (570, 192), "LV3": (720, 204), "LV4": (420, 168),
     "LV5": (300, 158), "LV6": (150, 150), "LV7": (590, 296), "LV8": (440, 280),
-    "LV9": (893, 484), "LV10": (720, 516), "LV11": (1040, 202),
+    "LV9": (893, 484), "LV10": (720, 516), "LV11": (1040, 202), "OP2": (1220, 579),
 }
 
 TAGS_SH = {k: v for k, v in TAGS.items() if k != "AC3"}
@@ -87,6 +90,7 @@ PARTS = [
     ("sol", "3-way solenoid valve", (380, 560, 460, 640)), ("pump", "Pump and its thermal fuse", (500, 560, 600, 650)),
     ("inlet", "Power inlet", (630, 790, 812, 840)), ("psens", "Pressure sensor and tee", (818, 560, 872, 650)),
     ("screen", "4.3 in screen", (980, 60, 1180, 172)), ("pcb", "Gaggiuino PCB", (930, 232, 1200, 828)),
+    ("tof", "ToFnLED (optional)", (1202, 440, 1238, 560)),
 ]
 PARTS_SH = PARTS + [("shelly", "Shelly smart relay", (676, 326, 774, 424)), ("nsp", "BN2 neutral splice", (744, 128, 796, 172)),
                     ("pled", "Power LED (5 V)", (918, 56, 974, 164))]
@@ -94,7 +98,7 @@ PART_WORDS = [("Power inlet", "inlet"), ("Power switch", "pwr"), ("SSR", "ssr"),
               ("Boiler", "boiler"), ("Thermocouple", "boiler"), ("Heating lamp", "lamp"), ("Pump", "pump"),
               ("Solenoid", "sol"), ("PCB", "pcb"), ("Steam switch", "steam"), ("Brew switch", "brew"),
               ("Hot water switch", "hw"), ("Pressure", "psens"), ("4.3 in", "screen"), ("Shelly", "shelly"),
-              ("BN2 neutral splice", "nsp"), ("Power LED", "pled")]
+              ("BN2 neutral splice", "nsp"), ("Power LED", "pled"), ("ToF", "tof")]
 
 
 def part_of(end):
@@ -284,6 +288,11 @@ def part_svgs(sh=False, factory=False):
         o.append(text(x, 250, lab, "pinl"))
     o.append(text(1090, 250, "J1", "jn", "start"))
     P.append(("pcb", "".join(o)))
+    # the optional ToFnLED, in the right margin by J2 (it sits under the tank lid)
+    o = ['<rect x="1204" y="444" width="32" height="116" rx="6" class="box" stroke-dasharray="4 3"/>']
+    o.append('<circle cx="1220" cy="560" r="3.5" class="pin"/>')
+    o.append(f'<g transform="rotate(-90 1218 502)">{text(1218, 502, "ToFnLED", "nm")}{text(1218, 516, "optional", "tiny")}</g>')
+    P.append(("tof", "".join(o)))
     if sh:
         o = ['<rect x="680" y="330" width="90" height="90" rx="8" class="box"/>']
         for (x, y, lab, lx, ly, anc) in ((680, 360, "O", 690, 364, "start"), (720, 330, "SW", 720, 346, "middle"), (700, 420, "L", 700, 410, "middle"), (750, 420, "N", 750, 410, "middle")):
@@ -334,7 +343,7 @@ def _build_rest(sh, paths, tags, parts, ends):
 
     # ----- wires -----
     o.append('<g class="wires">')
-    order = ["LV11", "LV9", "LV10", "LV7", "LV8", "LV1", "LV2", "LV3", "LV4", "LV5", "LV6",
+    order = ["OP2", "LV11", "LV9", "LV10", "LV7", "LV8", "LV1", "LV2", "LV3", "LV4", "LV5", "LV6",
              "G1", "G2", "AC2", "AC8", "AC9", "AC10", "AC11", "AC12", "AC5", "AC6", "AC7",
              "AC1", "AC3", "AC4", "AC13", "AC14"]
     if sh:

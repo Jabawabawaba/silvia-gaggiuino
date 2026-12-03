@@ -9,7 +9,7 @@
      node t-3d-sweep.js [http://localhost:8771] [drawing 0-1]
    It should end with "bad 0". Not part of the site: site.py skips t-* files. */
 const { chromium } = require('playwright');
-const PROFS = [{ ver: 'V6', model: 'M', volts: 120 }, { ver: 'V6', model: 'E', volts: 120, shelly: true }];
+const PROFS = [{ ver: 'V6', model: 'M', volts: 120 }, { ver: 'V6', model: 'E', volts: 120, shelly: true }, { ver: 'V6', model: 'M', volts: 120, tof: true }, { ver: 'V6', model: 'E', volts: 120, shelly: true, tof: true }];
 (async () => {
   const BASE = /^https?:|^file:/.test(process.argv[2] || '') ? process.argv[2].replace(/\/$/, '') : 'http://localhost:8771', ix = /^\d+$/.test(process.argv[2] || '') ? process.argv[2] : process.argv[3];
   const only = ix != null ? [PROFS[+ix]] : PROFS;
