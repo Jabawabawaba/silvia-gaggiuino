@@ -286,12 +286,10 @@ def relations(m, runs, names, paths, reuse, sh=False, tol=32):
     return rel
 
 
-def build():
-    fd = json.load(open(os.path.join(HERE, "factory-data.json")))
+def factory_map():
+    """the factory drawing's terminals and what the router keeps clear (build() routes on them; wiring_3d.py reads
+    where each terminal is, to draw each stock wire in 3D from the end its path starts at)"""
     m = Map("silvia-factory")
-    parts = part_svgs(factory=True)
-    parts += [("bt", fac_thermostat("bt", 216, 594, "brew", "thermostat")),
-              ("st", fac_thermostat("st", 180, 650, "steam", "thermostat"))]
     # terminals: switch poles leave sideways (the neutral pole, drawn left, to the left; the line pole to the right)
     for pid, cx in (("hw", 100), ("brew", 260), ("steam", 420)):
         m.t(f"{pid}:Nin", cx - 42, 75, "l", pid)
@@ -337,6 +335,15 @@ def build():
     for nm, x in (("L", 656), ("E", 720), ("N", 786)):
         m.t("inlet:" + nm, x, 783, "u", "inlet")
     m.obs.append((630, 783, 812, 840, "inlet"))
+    return m
+
+
+def build():
+    fd = json.load(open(os.path.join(HERE, "factory-data.json")))
+    m = factory_map()
+    parts = part_svgs(factory=True)
+    parts += [("bt", fac_thermostat("bt", 216, 594, "brew", "thermostat")),
+              ("st", fac_thermostat("st", 180, 650, "steam", "thermostat"))]
     runs = fd["runs"]
     for r in runs:
         for t in (r["a"], r["b"]):

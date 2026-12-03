@@ -386,6 +386,46 @@ def render_template(name):
     return s
 
 
+def check_3d():
+    """The 3D model has to hold every run, part and PCB socket the drawings show, each wire on the terminals its run
+    names, or the 3D view would quietly leave something out. wiring-3d.json is built from the same data: run
+    python3 wiring_3d.py after changing runs.py, factory-data.json or the drawings."""
+    import build as B
+    w3 = json.load(open(os.path.join(HERE, "wiring-3d.json")))
+    hint = ": run python3 wiring_3d.py"
+
+    def ids(svg, pat):
+        return set(re.findall(pat, svg))
+    fac = B.build_factory()
+    for key, sh in (("h", False), ("h-sh", True)):
+        v = w3["variants"].get(key)
+        assert v, f"wiring-3d.json has no {key}{hint}"
+        lib = w3["lib"][v["lib"]]
+        svg = B.build_svg(sh=sh)
+        runs = ids(svg, r'<g class="run[^"]*" data-run="([^"]+)"')
+        assert runs == set(v["wires"]), f"3D wires differ from the drawing's on {key}: {sorted(runs ^ set(v['wires']))}{hint}"
+        parts = ids(svg, r'<g class="ap[^"]*" data-ap="([^"]+)"') - {"cap"}
+        assert parts <= set(lib["parts"]), f"3D model has no part {sorted(parts - set(lib['parts']))} ({key}){hint}"
+        js = ids(svg, r'class="jhit" data-j="([^"]+)"')
+        assert js <= set(lib["jsock"]), f"3D model has no socket {sorted(js - set(lib['jsock']))} ({key}){hint}"
+        fw = w3["fac"][v["fac"]]["wires"]
+        fr = ids(fac["svg"], r'<g class="run[^"]*" data-run="([^"]+)"')
+        assert fr == set(fw) == set(fac["runs"]), f"3D stock wires differ from the drawing's: {sorted(fr ^ set(fw))}{hint}"
+        fp = ids(fac["svg"], r'<g class="ap[^"]*" data-ap="([^"]+)"') - {"cap"}
+        assert fp <= set(lib["parts"]), f"3D model has no factory part {sorted(fp - set(lib['parts']))}{hint}"
+        # every wire ends on the terminals it names, and the follower pieces are still in the drawings
+        for group in (v["wires"], fw):
+            for wid, w in group.items():
+                for end, pt in ((w["a"], w["p"][0]), (w["b"], w["p"][-1])):
+                    t = lib["terms"].get(end)
+                    assert t and all(abs(t["p"][i] - pt[i]) < .06 for i in range(3)), f"3D wire {wid} on {key} doesn't end on {end}{hint}"
+        for pid, d in lib["parts"].items():
+            if d.get("q") and d["of"] in parts:
+                cls = d["q"].lstrip(".")
+                assert re.search(r'class="[^"]*\b' + re.escape(cls) + r'\b', svg), f"3D part {pid} follows {d['q']}, which the drawing no longer has{hint}"
+    assert set(w3["variants"]) == {"h", "h-sh"}, f"3D model has drawings the page doesn't{hint}"
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -425,6 +465,12 @@ def main():
     for aid, src, _, _, _ in PAGES:
         if aid and src not in gen_by_src:
             shutil.copy(page_src(src), os.path.join(gen, "pages", src))
+    # the wiring page's 3D view: fetched from 3d/ only when a reader picks it (see build.py's files_3d)
+    check_3d()
+    os.makedirs(os.path.join(OUT, "3d"))
+    for f, body in B.files_3d():
+        open(os.path.join(OUT, "3d", f), "w").write(body)
+    shutil.copy(os.path.join(HERE, "vendor", "three-LICENSE.txt"), os.path.join(OUT, "3d", "three-LICENSE.txt"))
     left = [f for f in os.listdir(OUT) if f.endswith(".html") and "%%" in open(os.path.join(OUT, f)).read()]
     assert not left, f"unreplaced tokens in {left}"
     print("site written to", OUT, f"({n_checks()} checks)")

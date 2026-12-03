@@ -34,7 +34,7 @@ SSR on the left wall (one drilled hole, or a small bracket), PCB to the right of
 
 ## Wiring
 
-There is no official Silvia schematic. realNiche's "Rancillio Silvia Wiring" (PCB v3.1/v4.0, 110–240 V) is the reference everyone uses: https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/rancilio_silvia. The site's wiring reference is a redraw of it with run IDs and lengths.
+There is no official Silvia schematic. realNiche's "Rancillio Silvia Wiring" (PCB v3.1/v4.0, 110–240 V) is the reference everyone uses: https://github.com/thejobbitt/gaggiuino_resources/tree/main/wiring_diagrams/other_machines/rancilio_silvia. The site's wiring reference is a redraw of it with run IDs and lengths.
 
 - **Power switch** stays on mains and breaks both line and neutral, one per pole. Supply on the outer spades, loads off the center spades. [On the wiring map](wiring.html#map?part=pwr).
 - **Line:** switched line feeds both SSR load terminal 1 and PCB J11. SSR terminal 2 feeds the 165 °C safety thermostat, then the boiler element, with the heating lamp across the element. [On the wiring map](wiring.html#map?runs=AC1,AC3,AC4,AC5,AC6,AC7&label=Line%20and%20heater).

@@ -52,6 +52,24 @@ def check_index():
     return json.dumps(out, ensure_ascii=False)
 
 
+# ---------- the wiring map's 3D view ----------
+# Three files, fetched only when a reader picks 3D: the three.js bundle (vendor/, MIT, see site-LICENSE), the viewer
+# (wiring-3d.js, the same file as the Gaggia site's) and the model (wiring-3d.json, from wiring_3d.py). site.py serves
+# them from 3d/ with a version in the address; the claude.ai copy has no 3d/ folder, so its page shows no 3D switch.
+def files_3d():
+    return [("three-bundle.min.js", open(os.path.join(HERE, "vendor", "three-bundle.min.js")).read()),
+            ("wiring-3d.js", open(os.path.join(HERE, "wiring-3d.js")).read()),
+            ("wiring-3d-data.js", "window.WM3D=" + open(os.path.join(HERE, "wiring-3d.json")).read() + ";\n")]
+
+
+def v3d():
+    import hashlib
+    h = hashlib.sha1()
+    for _, body in files_3d():
+        h.update(body.encode())
+    return h.hexdigest()[:10]
+
+
 def render(name, mode="artifact"):
     tpl, _ = FILES[name]
     s = open(os.path.join(HERE, tpl)).read()
@@ -61,6 +79,7 @@ def render(name, mode="artifact"):
     for k in SITE:
         s = s.replace("%%LINK_" + k + "%%", links.get(k, "#"))
     s = s.replace("%%MODE%%", mode)
+    s = s.replace("%%V3D%%", v3d() if mode == "site" else "")
     extra = {}
     if name == "wiring":
         extra = {"CHECK_INDEX": check_index(), "SVG_SH": build_svg(sh=True), "SVG": build_svg(), "RUNS_SH": runs_json(True), "RUNS": runs_json(),
