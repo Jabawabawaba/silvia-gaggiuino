@@ -2725,7 +2725,7 @@ var FLOWM=(function(){
      the Gaggia site's), the three.js bundle and the model are fetched the first time 3D is picked. The drawing stays
      in the page, out of sight; the model mirrors whatever it shows and hands a tap back to it as a click, so every
      control works the same in both. The claude.ai copy of this page has no 3d/ folder beside it, so no 3D switch. */
-  var d3=false,D3=null,d3busy=false,D3V='a42411251d',PK3='silvia-wiring-3d-v1';
+  var d3=false,D3=null,d3busy=false,D3V='45dfb9316c',PK3='silvia-wiring-3d-v1';
   try{d3=!!D3V&&localStorage.getItem(PK3)==='1'}catch(e){}
   function d3Save(){try{localStorage.setItem(PK3,d3?'1':'0')}catch(e){}}
   function d3Frame(){if(d3&&D3&&!D3.picking())D3.frame()}
