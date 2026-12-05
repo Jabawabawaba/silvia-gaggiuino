@@ -39,7 +39,7 @@ const PROFS = [{ ver: 'V6', model: 'M', volts: 120 }, { ver: 'V6', model: 'E', v
         root.querySelectorAll('.ap[data-ap]').forEach(g => { const id = g.getAttribute('data-ap'); if (id === 'cap') return; ps[id] = Math.max(ps[id] || 0, eff(g)); });
         root.querySelectorAll('.phits > .phit.sel').forEach(r => { psel[r.getAttribute('data-part')] = 1; });
         Object.keys(ps).forEach(id => { const o = d.P[id]; if (!o) bad.push('nopart ' + id); else { if (ps[id] > .3) np++; if (Math.abs(o.opT - ps[id]) > .02) bad.push('pop ' + id + ' ' + o.opT.toFixed(2) + ' vs ' + ps[id].toFixed(2)); if (!!o.sel !== !!psel[id]) bad.push('psel ' + id); } });
-        Object.keys(d.P).forEach(id => { const o = d.P[id]; if (!(id in ps) && !(o.d.of && o.d.q) && o.opT > .01 && !(o.d.ctx && Math.abs(o.opT - .22) < .01)) bad.push('extra part ' + id); });
+        Object.keys(d.P).forEach(id => { const o = d.P[id]; if (!(id in ps) && !(o.d.of && o.d.q) && o.opT > .01 && !(o.d.ctx && Math.abs(o.opT - (o.d.cop || .22)) < .01)) bad.push('extra part ' + id); });
         // followers: the safety thermostat, the element, the splices and the Shelly's enclosure show exactly when the drawing shows them
         Object.keys(d.P).forEach(id => { const o = d.P[id]; if (!o.d.of || !o.d.q) return; let best = 0; root.querySelectorAll('.ap[data-ap="' + o.d.of + '"]').forEach(g => { const q = g.querySelector(o.d.q); if (q) best = Math.max(best, eff(q)); }); if (Math.abs(o.opT - best) > .02) bad.push('follower ' + id + ' ' + o.opT + ' vs ' + best); });
         // New hardware badges
