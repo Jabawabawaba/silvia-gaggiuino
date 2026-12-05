@@ -256,15 +256,16 @@ def build():
         # the drawing's left pole is the one the harness uses (signal on its centre spade, ground on its outer); out of
         # the box it is the neutral pole, and the right one the line pole. No names on these spades: the harness
         # drawing's top row is the centre spades, but out of the box which spade is which isn't known
-        m.t(pid + ":Nin", (-68, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=9)
-        m.t(pid + ":Nout", (-68, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=9)
-        m.t(pid + ":Lin", (-80, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=9)
-        m.t(pid + ":Lout", (-80, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=9)
+        m.t(pid + ":Nin", (-68, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=4)
+        m.t(pid + ":Nout", (-68, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=4)
+        m.t(pid + ":Lin", (-80, y0 + 5, TIP), NZ, pid, "", ("FL",), lead=4)
+        m.t(pid + ":Lout", (-80, y0 - 5, TIP), NZ, pid, "", ("FL",), lead=4)
     switch("pwr", "Power switch", -15.0, 306.0, "Power switch")
-    m.t("pwr:Lout", (-9, 311, TIP), NZ, "pwr", "L centre", ("FC", "FL"), lead=9)
-    m.t("pwr:Lin", (-9, 301, TIP), NZ, "pwr", "L outer", ("FC", "FL"), lead=9)
-    m.t("pwr:Nout", (-21, 311, TIP), NZ, "pwr", "N centre", ("FC", "FL"), lead=9)
-    m.t("pwr:Nin", (-21, 301, TIP), NZ, "pwr", "N outer", ("FC", "FL"), lead=9)
+    # the outer spades sit right over the steam thermostat, so their wires turn off short; the centre ones have room
+    m.t("pwr:Lout", (-9, 311, TIP), NZ, "pwr", "L centre", ("FC", "FL"), lead=7)
+    m.t("pwr:Lin", (-9, 301, TIP), NZ, "pwr", "L outer", ("FC", "FL"), lead=4)
+    m.t("pwr:Nout", (-21, 311, TIP), NZ, "pwr", "N centre", ("FC", "FL"), lead=7)
+    m.t("pwr:Nin", (-21, 301, TIP), NZ, "pwr", "N outer", ("FC", "FL"), lead=4)
     lx, ly = 8.0, 298.0
     m.part("lamp", "Heating lamp", [cyl((lx, ly, ZF - 4), 5, 12, "orange", a="z"), cyl((lx, ly, ZF - 16), 4, 12, "dark", a="z"),
                                     spade((lx, ly + 5, 124), NZ), spade((lx, ly - 5, 124), NZ)],
@@ -346,7 +347,10 @@ def build():
     # ----- the loom: mains up the left wall and across the front top, low voltage up the right wall to the PCB, the
     # pump's wiring and the inlet's through the middle at the back
     n = m.node
-    n("FL", (-74, 276, 98)); n("FC", (-6, 298, 100)); n("FR", (40, 300, 100))
+    # the front run goes over the boiler's top, not across its front: the switches sit only a few mm in front of it,
+    # and only silicone wire rated to 200 °C may touch it (official Finishing Touches). Their wires climb the gap
+    # between the switches and the boiler's curve to it
+    n("FL", (-78, 324, 108)); n("FC", (-6, 326, 110)); n("FR", (40, 322, 104))
     n("BT", (bx - 8, 322, bz - 30))
     n("LWT", (-104, 262, 26)); n("LWB", (-104, 150, 26))
     n("SOL", (vx - 6, 150, vz + 18))
@@ -493,6 +497,12 @@ def route(m, ta, tb, lv, idx):
     if d < 26:
         mid = add(lerp(ea, eb, .5), mul(norm(add(norm(A["e"]), norm(B["e"]))), 5))
         return [pa, ea, mid, eb, pb]
+    if d < 112 and shared and A["e"][2] < -.9 and B["e"][2] < -.9 and pa[2] > 100 and pb[2] > 100:
+        # a jumper between two spades on the front panel keeps close behind the panel, clear of the boiler
+        mid = lerp(ea, eb, .5)
+        # step 6 mm outboard (away from the boiler) so it passes beside, not through, the spades it skips
+        mid = [mid[0] - 6.0, mid[1], 112.0]
+        return [pa, ea, mid, eb, pb]
     if d < 112 and shared:
         up = norm(add(add(norm(A["e"]), norm(B["e"])), [0, .6, 0]))
         o = offsets(idx)
@@ -543,6 +553,69 @@ def lib_of(m):
     return {"shell": m.shell, "parts": m.parts, "terms": terms, "areas": m.areas, "jsock": m.jsock, "jdir": [-1, 0, 0], "top": m.top}
 
 
+SYS_R = {"L": 1.45, "H": 1.45, "N": 1.45, "E": 1.35, "LV": 1.0, "LVG": 1.0, "S": 1.2, "LMP": 1.1, "STK": 1.0, "OPT": 1.0}
+LVS_ = ("LV", "LVG", "S", "OPT")
+BOILER = ("boiler", "elem", "sf", "tc", "bt", "st")
+
+
+def settle(m, wires):
+    """relax3d.relax over one drawing's wires (as on the Gaggia site): wires pushed apart and out of the parts they
+    don't land on, inside the walls, and low voltage kept 8 mm clear of the boiler and what's fitted to it ("Check that
+    nothing (other than silicone-jacketed wires rated to 200C) can touch the boiler", official Finishing Touches); a
+    wire may touch the parts it lands on near its ends"""
+    import math
+    import relax3d
+    parts = m.parts
+    used = {"boiler", "pump", "sol", "inlet"}
+    for w in wires.values():
+        for t in (w["a"], w["b"]):
+            T = m.terms[t]
+            used.add(T["part"])
+            if T.get("own"):
+                used.add(T["own"])
+    for pid, d in list(parts.items()):
+        if d.get("of") in used and not d.get("q"):
+            used.add(pid)
+    used |= {pid for pid in ("elem", "sf", "bt", "st") if pid in parts}
+    solids = {pid: relax3d.shape_fns(parts[pid]["prims"]) for pid in used if pid in parts and parts[pid].get("prims")}
+
+    def own(wid, end):
+        T = m.terms[wires[wid]["a" if end == 0 else "b"]]
+        s = {T["part"]}
+        if T.get("own"):
+            s.add(T["own"])
+        for pid in list(s):
+            if parts.get(pid, {}).get("of"):
+                s.add(parts[pid]["of"])
+        s |= {pid for pid, d in parts.items() if d.get("of") in s}
+        return s
+
+    def radius(wid):
+        return SYS_R.get(wires[wid].get("sys"), 1.3)
+
+    def gap(wid, pid):
+        if pid in BOILER:
+            return 8.0 if wires[wid].get("sys") in LVS_ else 1.2
+        return relax3d.PART_GAP
+
+    f = m.shell["foot"]
+    walls = []
+    for i in range(len(f)):
+        (x0, z0), (x1, z1) = f[i], f[(i + 1) % len(f)]
+        nx, nz = z1 - z0, -(x1 - x0)
+        L = math.hypot(nx, nz)
+        nx, nz = nx / L, nz / L
+        if nx * -x0 + nz * -z0 < 0:
+            nx, nz = -nx, -nz
+        walls.append(((x0, z0), (x1, z1), (nx, nz)))
+
+    def inside(p):
+        return all((p[0] - a[0]) * n[0] + (p[2] - a[1]) * n[1] > -0.5 for a, b, n in walls)
+
+    keep_in = {wid for wid, w in wires.items() if inside(m.terms[w["a"]]["p"]) and inside(m.terms[w["b"]]["p"])}
+    relax3d.relax(wires, radius, solids, own, walls=walls, keep_in=keep_in, gap=gap)
+
+
 def main():
     import fac_silvia as FS
     import wiring_svg as WS
@@ -560,6 +633,7 @@ def main():
             a, b = first_end(path_start(paths[r["id"]]), a, b, HARN2D, f"{key} {r['id']}")
             jobs.append((r["id"], a, b, r["sys"] in LVS, {"lab": [r["id"], r["id"]], "sys": r["sys"]}))
         T = wires_for(m, jobs)
+        settle(m, T)
         out["variants"][key] = {"lib": "S", "fac": "F", "wires": T, "stk": {}}
         print(key, len(T), "wires")
     # Out of the box: the stock circuit's own terminal names; each wire starts where its path on the factory drawing does
@@ -572,7 +646,9 @@ def main():
         a, b = r["n"]
         a, b = first_end(starts[fid], a, b, pos, f"factory {fid}")
         fj.append((fid, a, b, False, {"lab": [fid, fid], "sys": r["sys"]}))
-    out["fac"]["F"] = {"lib": "S", "wires": wires_for(m, fj)}
+    FW = wires_for(m, fj)
+    settle(m, FW)
+    out["fac"]["F"] = {"lib": "S", "wires": FW}
     print("factory", len(fj), "wires")
     s = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(HERE, "wiring-3d.json"), "w").write(s)
