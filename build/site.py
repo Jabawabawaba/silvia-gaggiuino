@@ -79,6 +79,9 @@ NAV_CSS = """
 .site-nav .grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 .site-nav .gl{font:600 10.5px var(--f-mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#59616A)}
 .site-nav button{font:inherit;color:inherit}
+/* Display (light or dark): compact at the end of the page row on desktop; a full-size row under Pages on phones */
+@media (min-width:1061px){.site-nav .thm{margin-left:auto}.site-nav .thm .mseg button{padding:3px 11px;min-height:28px;font-weight:500}}
+@media (max-width:1060px){.site-nav .thm{gap:0 12px;padding-top:6px}}
 .nav-toggle{display:none;appearance:none;border:1px solid var(--line,#CBD0D5);background:var(--surface,#F9FAFA);border-radius:8px;padding:6px 12px;cursor:pointer;margin-left:auto}
 .nav-toggle[aria-expanded="true"]{background:var(--ink,#16191C);color:var(--bg,#ECEEF0);border-color:var(--ink,#16191C)}
 .mchip{appearance:none;border:1px solid var(--accent,#D98400);background:var(--accent-soft,#F4E1C0);color:var(--accent-ink,#965300);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-weight:600;white-space:nowrap}
@@ -165,6 +168,11 @@ def nav(current):
         groups[g].append(link(f, label))
     gl = {"learn": "Learn", "plan": "Plan", "install": "Install", "after": "After"}
     links = "".join(f'<span class="grp"><span class="gl">{gl[g]}</span>{"".join(groups[g])}</span>' for g in ("learn", "plan", "install", "after"))
+    # light or dark: at the end of the page list (so on phones it is under Pages)
+    links += ('<span class="grp thm"><span class="gl">Display</span><span class="mseg" role="group" aria-label="Light or dark pages">'
+              '<button type="button" data-theme-set="auto" aria-pressed="true" title="Follow this device\'s light or dark setting">Auto</button>'
+              '<button type="button" data-theme-set="light" aria-pressed="false">Light</button>'
+              '<button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></span></span>')
     vers = "".join(f'<button type="button" data-mv="V{i}" aria-pressed="false">V{i}</button>' for i in range(1, 7))
     panel = ('<div class="mpanel" id="mpanel" hidden><div class="in">'
              f'<div class="mrow"><span class="mk">Version</span><div class="mseg" role="group" aria-label="Version">{vers}</div>'
@@ -204,6 +212,20 @@ def foot(current="index.html"):
             + repo + '</p></div></footer>')
 
 
+# Light or dark: the pages follow the device unless the reader picks one (the Display buttons in the nav, THEME_JS).
+# The pick is put on <html> here, before anything is drawn, so a page never flashes the other theme. Every page's
+# styles already take data-theme="light" or "dark" on the root over the device's setting.
+THEME_HEAD = ('<script>try{var t=localStorage.getItem("gaggiuino-theme");'
+              'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>')
+THEME_JS = ("<script>(function(){var K='gaggiuino-theme',root=document.documentElement;"
+            "function cur(){var t=root.getAttribute('data-theme');return t==='light'||t==='dark'?t:'auto'}"
+            "function paint(){var c=cur();Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-set')===c))})}"
+            "function set(t,save){if(t==='light'||t==='dark')root.setAttribute('data-theme',t);else{root.removeAttribute('data-theme');t=null}"
+            "if(save)try{if(t)localStorage.setItem(K,t);else localStorage.removeItem(K)}catch(e){}paint()}"
+            "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-set]');if(b)set(b.getAttribute('data-theme-set'),true)});"
+            "window.addEventListener('storage',function(e){if(e.key===K)set(e.newValue,false)});"
+            "paint()})();</script>")
+
 HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
@@ -235,7 +257,7 @@ def wrap(body, current):
     body = body[:i + 8] + mobile + body[i + 8:] if i >= 0 else mobile + body
     # data-page names the page for the few mobile.css rules that only apply to one page
     page = current[:-5] if current.endswith(".html") else current
-    return (HEAD + f"<title>{title}</title>" + NAV_CSS + f'</head><body data-page="{page}">' + nav(current) + TOP_JS + NAV_JS + machine + body + foot(current) + "</body></html>")
+    return (HEAD + THEME_HEAD + f"<title>{title}</title>" + NAV_CSS + f'</head><body data-page="{page}">' + nav(current) + TOP_JS + NAV_JS + THEME_JS + machine + body + foot(current) + "</body></html>")
 
 
 # Sticky bars inside pages sit below the nav while it's showing: --nav-cover is the nav's height then, 0 when it's away.
@@ -467,6 +489,7 @@ def main():
             shutil.copy(page_src(src), os.path.join(gen, "pages", src))
     # the wiring page's 3D view: fetched from 3d/ only when a reader picks it (see build.py's files_3d)
     check_3d()
+    __import__("audit3d").check()   # stop if the 3D model's geometry got worse (audit3d-baseline.json)
     os.makedirs(os.path.join(OUT, "3d"))
     for f, body in B.files_3d():
         open(os.path.join(OUT, "3d", f), "w").write(body)
