@@ -59,7 +59,10 @@ def check_index():
 def files_3d():
     return [("three-bundle.min.js", open(os.path.join(HERE, "vendor", "three-bundle.min.js")).read()),
             ("wiring-3d.js", open(os.path.join(HERE, "wiring-3d.js")).read()),
-            ("wiring-3d-data.js", "window.WM3D=" + open(os.path.join(HERE, "wiring-3d.json")).read() + ";\n")]
+            ("wiring-3d-data.js", "window.WM3D=" + open(os.path.join(HERE, "wiring-3d.json")).read() + ";\n"),
+            # Show the change in 3D, fetched the first time it plays: the film, and the runbook's words it captions with
+            ("wiring-3d-film.js", open(os.path.join(HERE, "wiring-3d-film.js")).read()),
+            ("runbook-how-data.js", "window.RBHOW=(function(){\n" + open(os.path.join(HERE, "runbook-how.js")).read() + "\n  return {HOW:HOW,FIG:FIG};\n})();\n")]
 
 
 def v3d():
