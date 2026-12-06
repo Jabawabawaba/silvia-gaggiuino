@@ -39,8 +39,6 @@ Every page is a single self-contained HTML file. Ticks, readings and prices are 
 
 **Shelly smart relay (optional, unofficial).** Under Extras in Your Silvia you can add a Shelly 1PM, a Wi-Fi relay that switches the machine on and off from a phone or a schedule, with the power switch as its input. Its wiring starts from gblur's Silvia V6 E drawing, which shows a Shelly 1; this site draws the 1PM, on its own leads from the inlet. Its wires, map, checks, runbook steps, part guide, parts and questions show only once you add it. Nothing about it is in the official docs.
 
-**Light or dark.** The pages follow your device's light or dark setting. To pick one yourself, use Display in the top bar (on a phone, open Pages first): Auto, Light or Dark. The choice is saved in your browser, and the Gaggia sister site shares it.
-
 **Printing.** The runbook prints every phase as one checklist with your settings and blank lines for notes. The power-on checks print with a reading blank and pass or fail boxes on every item, or with your recorded readings if you've entered them. The cut list prints as a shopping and cutting sheet. Use your browser's print command on the published site.
 
 ## Safety

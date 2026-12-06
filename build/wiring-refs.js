@@ -131,5 +131,5 @@
       });
       return out;
     }
-    return {html:html,order:order};
+    return {html:html,order:order,RB:RB,PGD:PGD,ok:ok,fillT:fillT};
   })();

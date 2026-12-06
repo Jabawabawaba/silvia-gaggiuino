@@ -1,7 +1,7 @@
 /* The 3D wiring view has to show exactly what the 2D drawing shows. This walks both drawings (without and with the
    Shelly) through every mode (layers, each wire, each PCB socket, each part, New hardware, Electricity flow in each
    state, Out of the box with each stock wire, What stays and flow, Compare, and Show the change scrubbed from start to
-   end) and checks the model against the drawing each time: which wires and parts are there, how visible each is,
+   end; in 3D it's its own film, scrubbed for errors) and checks the model against the drawing each time: which wires and parts are there, how visible each is,
    what is picked, how many carry current. The Gaggia site's t-3d-sweep.js does the same for its map.
 
    Needs Node with Playwright and Chromium. Build the site, serve it, then run:
@@ -96,13 +96,22 @@ const PROFS = [{ ver: 'V6', model: 'M', volts: 120 }, { ver: 'V6', model: 'E', v
       await p.evaluate(() => document.getElementById('cmp-close').click());
     }
     await clear();
-    // the change, scrubbed
-    await p.evaluate(() => document.getElementById('m-play').click()); await p.waitForTimeout(150);
+    // the change: in 3D it's its own film (wiring-3d-film.js), not a mirror of the 2D stage. Scrub it end to end: no
+    // errors, wires part-drawn on the way, and Back to the drawing hands the model back to the drawing
+    await p.evaluate(() => document.getElementById('m-play').click());
+    await p.waitForFunction(() => window.W3DFilm && W3DFilm.last && !document.getElementById('mctl').hidden, null, { timeout: 20000 });
     await p.evaluate(() => document.getElementById('ma-pause').click());
-    let ranges = 0, glows = 0;
-    for (let i = 0; i <= 40; i++) { const r = await p.evaluate(i => { const A = document.getElementById('ma-scrub'); A.value = i * 25; A.dispatchEvent(new Event('input', { bubbles: true })); const r = window.__chk('play ' + i * 25); const st = document.getElementById('m3d').__w3d.view._dbg().state; r.ranges = Object.keys(st.wires).filter(k => st.wires[k].range).length; r.glows = st.glows.length; return r; }, i); res.push(r); ranges += r.ranges; glows += r.glows; }
-    res.push({ tag: 'play totals ranges ' + ranges + ' glows ' + glows, bad: ranges ? [] : ['no wire was ever part-drawn'], nw: 0, np: 0 });
-    await p.evaluate(() => document.getElementById('ma-skip').click()); await p.waitForTimeout(80); await chk('play end');
+    let nPart = 0, nerr = errs.length;
+    for (let i = 0; i <= 40; i++) {
+      nPart += await p.evaluate(i => {
+        const A = document.getElementById('ma-scrub'); A.value = i * 25; A.dispatchEvent(new Event('input', { bubbles: true }));
+        const v = document.getElementById('m3d').__w3d.view._dbg(); let n = 0;
+        for (const k in v.WR) { const o = v.WR[k], c = o.mesh.geometry.drawRange.count; if (o.op > .012 && isFinite(c) && c > 0 && c < o.mesh.geometry.index.count) n++; }
+        return n;
+      }, i);
+    }
+    res.push({ tag: 'film ' + nPart + ' part-drawn', bad: (nPart ? [] : ['no wire was ever part-drawn']).concat(errs.length > nerr ? ['errors while scrubbing'] : []), nw: 0, np: 0 });
+    await p.evaluate(() => document.getElementById('ma-skip').click()); await p.waitForTimeout(80);
     await p.evaluate(() => document.getElementById('ma-done').click()); await p.waitForTimeout(80); await chk('after play');
     const bad = res.filter(r => r.bad.length);
     total += res.length; badTotal += bad.length;

@@ -88,6 +88,10 @@ def tube(pts, r, col, **k):
     return dict(t="tube", pts=[V(*p) for p in pts], r=r1(r), c=col, **k)
 
 
+def slab(foot, y, h, col, **k):
+    return dict(t="slab", foot=[[r1(x), r1(z)] for x, z in foot], y=r1(y), h=r1(h), c=col, **k)
+
+
 X, Y, Z = [1, 0, 0], [0, 1, 0], [0, 0, 1]
 NX, NY, NZ = [-1, 0, 0], [0, -1, 0], [0, 0, -1]
 
@@ -366,6 +370,33 @@ def build():
     e("LR", "RWB", "R"); e("RWB", "RWT", "R"); e("RWT", "FR", "R"); e("RWT", "SC"); e("SC", "FR")
     e("PSN", "LR"); e("PSN", "LC"); e("PSN", "RWB")
     e("BT", "RWT", "R"); e("RWB", "TKR", "R")
+    # ----- only the install film shows these (Show the change in 3D): the top cover and cup tray, the power cord with its
+    # plug and a wall outlet. The runbook says to take off the cup tray, the top cover and whatever panels you need; the
+    # cover is drawn as one plate over the case, and its fixings aren't drawn (no source here shows them). Sizes and the
+    # cord's run are this site's, for bearings only
+    m.part("x:cover", "Top cover", [slab(m.shell["foot"], H, 1.6, "steel")], lp=(0, H + 14, 20), short="Top cover")
+    m.part("x:cupt", "Cup tray", [box((0, H + 3.4, 0), (2 * XW - 16, 2, 2 * ZF - 24), "dark")], lp=(0, H + 16, -30), short="Cup tray")
+    m.part("x:tank", "Water tank", [box((0, 238, -96), (176, 184, 94), "water")], lp=(0, 300, -96), short="Water tank")
+    m.part("x:tray", "Drip tray", [box((0, 22, 104), (224, 30, 82), "dark"), box((0, 38, 104), (220, 2, 78), "steel")], lp=(0, 50, 120), short="Drip tray")
+    z0 = iz - 9
+    m.part("x:cord", "Power cord", [box((ix, iy, z0 - 17), (28, 20, 34), "cord"),
+                                    tube([(ix, iy, z0 - 34), (ix, iy - 6, z0 - 52), (ix + 4, iy - 30, z0 - 60), (ix + 8, 4, z0 - 70),
+                                          (ix + 20, 2, z0 - 120), (ix + 34, 8, z0 - 170), (ix + 40, 30, z0 - 196), (ix + 44, 40, z0 - 205)], 3.2, "cord")],
+           lp=(ix + 20, 40, z0 - 80), short="Power cord")
+    m.part("x:plug", "Plug", [box((ix + 44, 44, z0 - 210), (22, 30, 14), "cord"), box((ix + 39, 50, z0 - 218.5), (1, 9, 3), "steel"), box((ix + 49, 50, z0 - 218.5), (1, 9, 3), "steel")],
+           lp=(ix + 44, 66, z0 - 210))
+    m.parts["x:plug"]["s"] = ""
+    m.part("x:wall", "Wall outlet", [box((ix + 44, 44, z0 - 222), (72, 116, 4), "white"), box((ix + 44, 44, z0 - 219.6), (40, 64, 1.2), "cream")], lp=(ix + 44, 114, z0 - 222))
+    m.parts["x:wall"]["s"] = ""
+    m.film = {
+        # the thermocouple screws into the left-most clamp hole; the thermostats lift off once their clamps are undone
+        "ax": {"tc": {"p": V(hx, 296, hz), "e": Y}},
+        "lift": {"bt": V(0, 1, 0), "st": V(0, 1, 0)},
+        "shots": {"cord": {"c": V(ix + 18, 40, z0 - 100), "r": 190, "dir": V(-.8, .35, -.5)},
+                  "top": {"c": V(0, H - 20, 0), "r": 170, "dir": V(-.3, .85, .45)},
+                  "low": {"c": V(0, 150, 0), "r": 290, "dir": V(-.6, .4, .7)}},
+        "with_cover": ["x:cupt"],
+    }
     # ----- camera spots
     m.areas = {
         "whole": {"n": "Whole machine", "c": V(0, 176, 0), "r": 232, "dir": V(-.55, .55, .8)},
@@ -550,7 +581,10 @@ def wires_for(m, jobs):
 def lib_of(m):
     terms = {k: dict({"p": V(*t["p"]), "e": [round(x, 2) for x in norm(t["e"])], "part": t["part"], "l": t["l"]}, **({"o": t["own"]} if t.get("own") else {}))
              for k, t in m.terms.items()}
-    return {"shell": m.shell, "parts": m.parts, "terms": terms, "areas": m.areas, "jsock": m.jsock, "jdir": [-1, 0, 0], "top": m.top}
+    out = {"shell": m.shell, "parts": m.parts, "terms": terms, "areas": m.areas, "jsock": m.jsock, "jdir": [-1, 0, 0], "top": m.top}
+    if getattr(m, "film", None):
+        out["film"] = m.film
+    return out
 
 
 SYS_R = {"L": 1.45, "H": 1.45, "N": 1.45, "E": 1.35, "LV": 1.0, "LVG": 1.0, "S": 1.2, "LMP": 1.1, "STK": 1.0, "OPT": 1.0}
